@@ -14,7 +14,7 @@ const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 async function safeRead<T>(label: string, read: (db: typeof import("@/lib/db").db) => Promise<T>): Promise<T | null> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    // Import différé : sans DATABASE_URL, src/lib/db lève une erreur dès son chargement.
+    // Import différé : le client de base n'est chargé que si une lecture a lieu.
     const query = import("@/lib/db").then(({ db }) => read(db));
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new Error("délai dépassé")), DB_TIMEOUT_MS);

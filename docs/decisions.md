@@ -80,3 +80,4 @@ Noter ici chaque choix important (fournisseur de paiement, tarifs, hébergement�
 | 2026-11-26 | Données de départ | `npm run db:seed` crée seulement ce qui manque (upsert sans mise à jour) et ne supprime plus rien (suppression d'« animation-commerciale » retirée, fusion déjà faite) | Ne jamais écraser une prestation, formule ou tarif modifié dans l'admin |
 | 2026-11-26 | Hébergement | Netlify à la place de Vercel (netlify.toml, Node 24) ; prisma.config.ts sans env() ; build = prisma generate puis next build | Demande du client ; l'installation échouait sans DIRECT_URL |
 | 2026-11-26 | Médias originaux | Déplacés de `public/media/` vers `media-originaux/` (non modifiés), exclus de GitHub et du ZIP Netlify | Ne pas les publier ni alourdir les envois |
+| 2026-11-27 | Build sans base | Client Prisma créé au premier usage (src/lib/db.ts), et non au chargement du fichier | Le build Netlify échouait sur /api/webhooks/paiement |
