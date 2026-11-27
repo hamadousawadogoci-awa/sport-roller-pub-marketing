@@ -1,0 +1,20 @@
+node_modules/
+.next/
+out/
+.env
+.env.*
+!.env.example
+.netlify/
+.DS_Store
+*.log
+coverage/
+
+# Next.js
+next-env.d.ts
+*.tsbuildinfo
+
+# Client Prisma généré (npx prisma generate)
+/src/generated/
+
+# Photos et vidéos originales : conservées sur l'ordinateur, jamais publiées
+/media-originaux/

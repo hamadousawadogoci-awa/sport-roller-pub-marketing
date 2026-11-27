@@ -1,0 +1,11 @@
+# Déploiement Netlify (les variables d'environnement se saisissent dans l'interface Netlify, jamais ici).
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Runtime Next.js de Netlify (pages dynamiques, actions serveur, webhook de paiement, images).
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

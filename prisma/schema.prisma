@@ -1,0 +1,656 @@
+// Schéma de la base de données — SPORT ROLLER PUB MARKETING (étape 4).
+// Règles (CLAUDE.md §7) : montants en entiers FCFA (XOF), dates en timestamptz (affichage Africa/Abidjan).
+// Contraintes que Prisma ne sait pas exprimer (capacité, stock ≥ 0, sécurité RLS, lien avec auth.users) :
+// voir le SQL ajouté à la fin de prisma/migrations/*_init/migration.sql.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Énumérations ────────────────────────────────────────────────────────────
+
+enum Role {
+  CLIENT
+  COACH
+  ADMIN
+}
+
+enum PricingMode {
+  FIXED
+  CALCULATED
+  QUOTE_ONLY
+}
+
+enum OptionKind {
+  QUANTITY
+  DURATION
+  AGENTS
+  OPERATION_TYPE
+  ZONE
+  OTHER
+}
+
+enum QuoteStatus {
+  REQUESTED
+  PRICED
+  ACCEPTED
+  PAID
+  REJECTED
+}
+
+/// Unité de durée d'une prestation demandée dans un devis
+enum DurationUnit {
+  HOUR
+  DAY
+  WEEK
+  MONTH
+}
+
+enum OrderKind {
+  PUB
+  SHOP
+  COURSE
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  FULFILLED
+  CANCELLED
+  EXPIRED
+}
+
+enum FulfillmentMode {
+  DELIVERY
+  PICKUP
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  EXPIRED
+}
+
+enum SessionStatus {
+  SCHEDULED
+  CANCELLED
+  COMPLETED
+}
+
+enum BookingStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+}
+
+enum ArticleStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum NotificationChannel {
+  EMAIL
+  WHATSAPP
+  SMS
+  IN_APP
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum ContactStatus {
+  NEW
+  HANDLED
+}
+
+// ─── Comptes ─────────────────────────────────────────────────────────────────
+
+/// Profil applicatif. `id` = identifiant du compte Supabase (auth.users.id).
+/// Créé automatiquement à l'inscription (déclencheur SQL) ; rôle CLIENT par défaut.
+model Profile {
+  id        String   @id @db.Uuid
+  email     String   @unique
+  fullName  String   @default("")
+  /// Format "+225XXXXXXXXXX"
+  phone     String?
+  role      Role     @default(CLIENT)
+  zoneId    String?
+  address   String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  zone          Zone?          @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  coach         Coach?
+  quotes        Quote[]
+  orders        Order[]
+  bookings      Booking[]
+  notifications Notification[]
+  articles      Article[]
+
+  @@map("profiles")
+}
+
+// ─── Lieux ───────────────────────────────────────────────────────────────────
+
+/// Commune d'Abidjan ou autre ville. Recopiée depuis src/content/communes.ts (source unique) par le seed.
+model Zone {
+  id         String   @id @default(cuid())
+  slug       String   @unique
+  name       String
+  city       String   @default("Abidjan")
+  quartiers  String[]
+  isServed   Boolean  @default(true)
+  hasCourses Boolean  @default(false)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  profiles   Profile[]
+  quotes     Quote[]
+  quoteZones QuoteZone[]
+  orders     Order[]
+  sessions   CourseSession[]
+  bookings   Booking[]
+  coaches    Coach[]
+
+  @@map("zones")
+}
+
+// ─── Prestations pub ─────────────────────────────────────────────────────────
+
+model Service {
+  id               String      @id @default(cuid())
+  slug             String      @unique
+  name             String
+  shortDescription String
+  pricingMode      PricingMode @default(QUOTE_ONLY)
+  /// Prix de base en FCFA (FIXED / CALCULATED) ; null = sur devis
+  basePrice        Int?
+  isActive         Boolean     @default(true)
+  sortOrder        Int         @default(0)
+  createdAt        DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime    @default(now()) @updatedAt @db.Timestamptz(3)
+
+  options      ServiceOption[]
+  quotes       Quote[]
+  availability Availability[]
+
+  @@map("services")
+}
+
+/// Option du configurateur (étape 5) : quantité, durée, nombre d'agents, zone…
+model ServiceOption {
+  id         String     @id @default(cuid())
+  serviceId  String
+  kind       OptionKind
+  label      String
+  unit       String?
+  /// Prix unitaire en FCFA ; null = n'influe pas sur le prix
+  unitPrice  Int?
+  minValue   Int?
+  maxValue   Int?
+  /// Choix possibles pour une liste : [{ "value": "...", "label": "...", "price": 0 }]
+  choices    Json?
+  isRequired Boolean    @default(false)
+  sortOrder  Int        @default(0)
+
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@index([serviceId])
+  @@map("service_options")
+}
+
+/// Demande de devis : jamais de paiement avant validation du prix (statut PRICED puis ACCEPTED).
+/// Contraintes CHECK (quantités > 0, agents 1..1000, acompte ≤ prix, email en minuscules,
+/// pricedAt obligatoire après chiffrage…) : voir prisma/migrations/*_quote_brief/migration.sql.
+model Quote {
+  id              String        @id @default(cuid())
+  reference       String        @unique
+  profileId       String?       @db.Uuid
+  contactName     String
+  /// Format "+225XXXXXXXXXX"
+  contactPhone    String
+  /// Toujours stocké en minuscules (normalisé côté serveur ; la base refuse une majuscule)
+  contactEmail    String?
+  company         String?
+  serviceId       String?
+  /// Zone principale ; zones supplémentaires et quartiers dans QuoteZone
+  zoneId          String?
+  period          String?
+  message         String
+  /// Configuration choisie dans le configurateur (étape 5)
+  options         Json?
+  /// Brief : quantité (> 0) et son unité (flyers, affiches…)
+  quantity        Int?
+  quantityUnit    String?
+  /// Brief : durée (> 0) et son unité
+  durationValue   Int?
+  durationUnit    DurationUnit?
+  /// Brief : nombre d'agents (1 à 1000)
+  agentsCount     Int?
+  /// Date souhaitée (jour calendaire, heure d'Abidjan)
+  desiredDate     DateTime?     @db.Date
+  /// Lieu hors liste des zones (autre ville, adresse précise…)
+  otherLocation   String?
+  /// Origine de la demande : SERVICE_PAGE | FREE_FORM
+  source          String        @default("SERVICE_PAGE")
+  /// Empreinte SHA-256 salée de l'adresse IP (anti-abus) — jamais l'IP en clair
+  ipHash          String?
+  /// Case « J'accepte d'être recontacté »
+  consentContact  Boolean       @default(false)
+  /// Suivi sans compte : empreinte SHA-256 (hex) du lien secret. Le jeton lui-même n'est jamais stocké.
+  guestTokenHash  String?       @unique
+  status          QuoteStatus   @default(REQUESTED)
+  /// Prix validé par l'entreprise, en FCFA
+  pricedAmount    Int?
+  /// Acompte en FCFA (≤ pricedAmount). Montant/règle de l'acompte : [À COMPLÉTER]
+  depositAmount   Int?
+  currency        String        @default("XOF")
+  pricedAt        DateTime?     @db.Timestamptz(3)
+  validUntil      DateTime?     @db.Timestamptz(3)
+  acceptedAt      DateTime?     @db.Timestamptz(3)
+  paidAt          DateTime?     @db.Timestamptz(3)
+  rejectedAt      DateTime?     @db.Timestamptz(3)
+  rejectionReason String?
+  adminNote       String?
+  createdAt       DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime      @default(now()) @updatedAt @db.Timestamptz(3)
+
+  profile Profile?    @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  service Service?    @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  zone    Zone?       @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  order   Order?
+  zones   QuoteZone[]
+
+  @@index([profileId])
+  @@index([status, createdAt])
+  @@index([contactEmail])
+  @@index([contactPhone, createdAt])
+  @@index([ipHash, createdAt])
+  @@map("quotes")
+}
+
+/// Zones concernées par un devis (plusieurs communes possibles), avec les quartiers visés.
+model QuoteZone {
+  quoteId   String
+  zoneId    String
+  quartiers String[]
+
+  quote Quote @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  zone  Zone  @relation(fields: [zoneId], references: [id], onDelete: Restrict)
+
+  @@id([quoteId, zoneId])
+  @@index([zoneId])
+  @@map("quote_zones")
+}
+
+/// Compteur pour les références lisibles (ex. DEV-2026-0001), un par préfixe et par année.
+/// Incrément atomique côté serveur (INSERT … ON CONFLICT DO UPDATE … RETURNING).
+model ReferenceCounter {
+  prefix String
+  year   Int
+  value  Int    @default(0)
+
+  @@id([prefix, year])
+  @@map("reference_counters")
+}
+
+// ─── Ventes et paiements ─────────────────────────────────────────────────────
+
+/// Tout ce qui se paie passe par une commande : devis accepté (PUB), boutique (SHOP), cours (COURSE).
+/// Boutique (étape 7) : CMD-<année>-<numéro> ; le stock n'est décrémenté qu'au paiement confirmé (stockCommittedAt).
+/// Contraintes CHECK (total = sous-total + livraison, email en minuscules, adresse si livraison, lignes
+/// quantité × prix…) : voir prisma/migrations/*_shop_orders/migration.sql.
+model Order {
+  id               String           @id @default(cuid())
+  reference        String           @unique
+  kind             OrderKind
+  status           OrderStatus      @default(PENDING_PAYMENT)
+  profileId        String?          @db.Uuid
+  contactName      String
+  contactPhone     String
+  /// Toujours stocké en minuscules (normalisé côté serveur ; la base refuse une majuscule)
+  contactEmail     String?
+  /// Case « J'accepte d'être recontacté »
+  consentContact   Boolean          @default(false)
+  /// Empreinte SHA-256 salée de l'adresse IP (anti-abus) — jamais l'IP en clair
+  ipHash           String?
+  /// Boutique : somme des lignes en FCFA (hors livraison)
+  subtotalAmount   Int?
+  /// Boutique : frais de livraison en FCFA ; 0 en retrait ; null = livraison non encore chiffrée
+  deliveryFee      Int?
+  /// Total en FCFA, toujours recalculé côté serveur
+  totalAmount      Int
+  currency         String           @default("XOF")
+  quoteId          String?          @unique
+  fulfillmentMode  FulfillmentMode?
+  deliveryAddress  String?
+  zoneId           String?
+  expiresAt        DateTime?        @db.Timestamptz(3)
+  paidAt           DateTime?        @db.Timestamptz(3)
+  /// Stock décrémenté (paiement confirmé) ; null = rien n'a été retiré du stock
+  stockCommittedAt DateTime?        @db.Timestamptz(3)
+  /// Stock remis après annulation d'une commande payée (une seule fois)
+  stockRestoredAt  DateTime?        @db.Timestamptz(3)
+  cancelledAt      DateTime?        @db.Timestamptz(3)
+  createdAt        DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime         @default(now()) @updatedAt @db.Timestamptz(3)
+
+  profile  Profile?    @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  quote    Quote?      @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  zone     Zone?       @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  items    OrderItem[]
+  payments Payment[]
+  bookings Booking[]
+
+  @@index([profileId])
+  @@index([status])
+  @@index([status, expiresAt])
+  @@index([contactEmail])
+  @@index([contactPhone, createdAt])
+  @@index([ipHash, createdAt])
+  @@map("orders")
+}
+
+/// Ligne de commande : libellé et prix figés au moment de l'achat.
+model OrderItem {
+  id               String  @id @default(cuid())
+  orderId          String
+  productVariantId String?
+  label            String
+  quantity         Int
+  unitPrice        Int
+  lineTotal        Int
+
+  order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant ProductVariant? @relation(fields: [productVariantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productVariantId])
+  @@map("order_items")
+}
+
+/// Paiement chez l'agrégateur. Confirmé uniquement par le webhook signé (règle n° 4).
+model Payment {
+  id                    String        @id @default(cuid())
+  orderId               String
+  provider              String
+  /// Notre identifiant de transaction envoyé à l'agrégateur (unique → webhook idempotent)
+  reference             String        @unique
+  /// Identifiant renvoyé par l'agrégateur
+  providerTransactionId String?       @unique
+  /// Moyen utilisé : orange_money, mtn_momo, moov_money, wave, card…
+  method                String?
+  amount                Int
+  currency              String        @default("XOF")
+  status                PaymentStatus @default(PENDING)
+  rawWebhook            Json?
+  confirmedAt           DateTime?     @db.Timestamptz(3)
+  createdAt             DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime      @default(now()) @updatedAt @db.Timestamptz(3)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@map("payments")
+}
+
+// ─── Cours de roller ─────────────────────────────────────────────────────────
+
+model Coach {
+  id          String   @id @default(cuid())
+  profileId   String?  @unique @db.Uuid
+  displayName String
+  bio         String?
+  phone       String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  profile      Profile?        @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  zones        Zone[]
+  sessions     CourseSession[]
+  availability Availability[]
+
+  @@map("coaches")
+}
+
+/// Formule : domicile, individuel, collectif, perfectionnement. Recopiée depuis src/content/cours.ts.
+model CourseType {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  name            String
+  description     String
+  /// Prix en FCFA ; null = sur demande
+  price           Int?
+  priceUnit       String?
+  /// Cours à domicile : adresse et zone obligatoires (règle n° 7)
+  requiresAddress Boolean  @default(false)
+  isGroup         Boolean  @default(false)
+  isActive        Boolean  @default(true)
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  sessions CourseSession[]
+  bookings Booking[]
+
+  @@map("course_types")
+}
+
+model Level {
+  id        String @id @default(cuid())
+  slug      String @unique
+  name      String
+  sortOrder Int    @default(0)
+
+  sessions CourseSession[]
+  bookings Booking[]
+
+  @@map("levels")
+}
+
+/// Créneau de cours. La base refuse bookedCount > capacity (contrainte CHECK).
+model CourseSession {
+  id           String        @id @default(cuid())
+  courseTypeId String
+  coachId      String?
+  levelId      String?
+  zoneId       String?
+  location     String?
+  startsAt     DateTime      @db.Timestamptz(3)
+  endsAt       DateTime      @db.Timestamptz(3)
+  capacity     Int
+  bookedCount  Int           @default(0)
+  status       SessionStatus @default(SCHEDULED)
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime      @default(now()) @updatedAt @db.Timestamptz(3)
+
+  courseType CourseType @relation(fields: [courseTypeId], references: [id], onDelete: Restrict)
+  coach      Coach?     @relation(fields: [coachId], references: [id], onDelete: SetNull)
+  level      Level?     @relation(fields: [levelId], references: [id], onDelete: SetNull)
+  zone       Zone?      @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  bookings   Booking[]
+
+  @@index([startsAt])
+  @@index([courseTypeId, startsAt])
+  @@map("course_sessions")
+}
+
+/// Réservation. PENDING_PAYMENT bloque une place jusqu'à holdExpiresAt (règle n° 5).
+/// Contraintes CHECK (email en minuscules, âge 1..99, empreinte d'IP) et index unique partiel
+/// « un téléphone = une réservation active par créneau » : voir prisma/migrations/*_booking_request/migration.sql.
+model Booking {
+  id              String        @id @default(cuid())
+  /// RS-<année>-<numéro>, ex. RS-2026-0001 (compteur reference_counters, préfixe RS)
+  reference       String        @unique
+  profileId       String?       @db.Uuid
+  sessionId       String?
+  courseTypeId    String
+  levelId         String?
+  zoneId          String?
+  orderId         String?
+  contactName     String
+  /// Format "+225XXXXXXXXXX"
+  contactPhone    String
+  /// Toujours stocké en minuscules (normalisé côté serveur ; la base refuse une majuscule)
+  contactEmail    String?
+  /// Case « J'accepte d'être recontacté »
+  consentContact  Boolean       @default(false)
+  /// Empreinte SHA-256 salée de l'adresse IP (anti-abus) — jamais l'IP en clair
+  ipHash          String?
+  participantName String
+  participantAge  Int?
+  /// Obligatoire pour un cours à domicile (vérifié côté serveur)
+  address         String?
+  preferredDate   DateTime?     @db.Timestamptz(3)
+  notes           String?
+  status          BookingStatus @default(PENDING_PAYMENT)
+  holdExpiresAt   DateTime?     @db.Timestamptz(3)
+  createdAt       DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime      @default(now()) @updatedAt @db.Timestamptz(3)
+
+  profile    Profile?       @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  session    CourseSession? @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  courseType CourseType     @relation(fields: [courseTypeId], references: [id], onDelete: Restrict)
+  level      Level?         @relation(fields: [levelId], references: [id], onDelete: SetNull)
+  zone       Zone?          @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  order      Order?         @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([profileId])
+  @@index([sessionId, status])
+  @@index([status, holdExpiresAt])
+  @@index([contactEmail])
+  @@index([contactPhone, createdAt])
+  @@index([ipHash, createdAt])
+  @@map("bookings")
+}
+
+/// Jours et horaires disponibles d'un coach ou d'une prestation.
+/// weekday : 0 = dimanche … 6 = samedi ; minutes depuis minuit, heure d'Abidjan.
+model Availability {
+  id          String    @id @default(cuid())
+  coachId     String?
+  serviceId   String?
+  weekday     Int
+  startMinute Int
+  endMinute   Int
+  validFrom   DateTime? @db.Timestamptz(3)
+  validTo     DateTime? @db.Timestamptz(3)
+  isBlocked   Boolean   @default(false)
+
+  coach   Coach?   @relation(fields: [coachId], references: [id], onDelete: Cascade)
+  service Service? @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@index([coachId])
+  @@index([serviceId])
+  @@map("availability")
+}
+
+// ─── Boutique ────────────────────────────────────────────────────────────────
+
+model Product {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String
+  category    String
+  images      String[]
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  variants ProductVariant[]
+
+  @@map("products")
+}
+
+/// Variante (taille, couleur). La base refuse un stock négatif (contrainte CHECK).
+model ProductVariant {
+  id        String   @id @default(cuid())
+  productId String
+  sku       String   @unique
+  size      String?
+  color     String?
+  /// Prix en FCFA
+  price     Int
+  stock     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
+
+  @@index([productId])
+  @@map("product_variants")
+}
+
+// ─── Divers ──────────────────────────────────────────────────────────────────
+
+model Article {
+  id          String        @id @default(cuid())
+  slug        String        @unique
+  title       String
+  excerpt     String?
+  content     String
+  coverImage  String?
+  status      ArticleStatus @default(DRAFT)
+  publishedAt DateTime?     @db.Timestamptz(3)
+  authorId    String?       @db.Uuid
+  createdAt   DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime      @default(now()) @updatedAt @db.Timestamptz(3)
+
+  author Profile? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([status, publishedAt])
+  @@map("articles")
+}
+
+/// Message envoyé (ou à envoyer) au client ou à l'entreprise (profileId null = entreprise).
+model Notification {
+  id        String              @id @default(cuid())
+  profileId String?             @db.Uuid
+  channel   NotificationChannel
+  recipient String
+  subject   String?
+  body      String
+  status    NotificationStatus  @default(PENDING)
+  error     String?
+  /// Objet concerné : { "type": "order", "id": "..." }
+  meta      Json?
+  sentAt    DateTime?           @db.Timestamptz(3)
+  readAt    DateTime?           @db.Timestamptz(3)
+  createdAt DateTime            @default(now()) @db.Timestamptz(3)
+
+  profile Profile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId, createdAt])
+  @@index([status])
+  @@map("notifications")
+}
+
+model ContactRequest {
+  id        String        @id @default(cuid())
+  name      String
+  phone     String
+  email     String?
+  subject   String
+  message   String
+  status    ContactStatus @default(NEW)
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@map("contact_requests")
+}

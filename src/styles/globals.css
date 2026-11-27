@@ -1,0 +1,258 @@
+/* Styles globaux et charte graphique SPORT ROLLER PUB MARKETING */
+@import "tailwindcss";
+
+/* Couleurs de la charte (cf. CLAUDE.md §3) — utilisables en CSS : var(--color-neon) */
+:root {
+  --color-bg: #050505;
+  --color-surface: #111111;
+  --color-neon: #39ff14;
+  --color-neon-soft: #00e676;
+  --color-text: #f5f5f5;
+  --color-muted: #9ca3af;
+
+  /* Palette des scènes de l'accueil (storyboard-immersif.md) — contrastes mesurés sur --color-bg */
+  --color-asphalt: #0c0e0d; /* chaussée de nuit (scènes 2, 6, 8) */
+  --color-asphalt-edge: #1a1d1b; /* bordures, marquages discrets, trame LED éteinte */
+  --color-track: #071a0c; /* terrain d'entraînement vert-noir (scène 6) — néon 13,3:1, texte 16,6:1 */
+  --color-neon-dim: #1f8f0b; /* néon éteint : décor uniquement (4,8:1), jamais pour du texte */
+  --color-neon-mid: #2bbf10; /* néon à mi-allumage : tracés, flyers au repos (8,3:1) */
+  --color-on-neon: #050505; /* texte posé sur un fond néon (15:1) */
+  --color-flyer-yellow: #e6ff1f; /* jaune fluo des flyers de l'univers PUB (texte noir : 17:1) */
+  --glow-neon: rgb(57 255 20 / 0.55); /* halo des lueurs (calques dupliqués, jamais text-shadow animé) */
+  --glow-neon-soft: rgb(57 255 20 / 0.18);
+}
+
+/* Mêmes couleurs exposées à Tailwind : bg-bg, bg-surface, text-neon, text-muted… */
+@theme inline {
+  --color-bg: var(--color-bg);
+  --color-surface: var(--color-surface);
+  --color-neon: var(--color-neon);
+  --color-neon-soft: var(--color-neon-soft);
+  --color-text: var(--color-text);
+  --color-muted: var(--color-muted);
+  --color-asphalt: var(--color-asphalt);
+  --color-asphalt-edge: var(--color-asphalt-edge);
+  --color-track: var(--color-track);
+  --color-neon-dim: var(--color-neon-dim);
+  --color-neon-mid: var(--color-neon-mid);
+  --color-on-neon: var(--color-on-neon);
+
+  /* Polices chargées par next/font dans src/app/layout.tsx */
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-bebas), "Arial Narrow", sans-serif;
+
+  --shadow-neon: 0 0 12px rgb(57 255 20 / 0.45), 0 0 32px rgb(57 255 20 / 0.2);
+}
+
+/* Variante « calm » : composition fixe, sans mouvement ni épinglage (scène 2 de l'accueil, puis les suivantes).
+   Active si le visiteur demande moins de mouvement, si JavaScript est désactivé, ou si le niveau « static »
+   est forcé par l'animateur (attribut data-calm). Décidée en CSS : aucun saut au premier affichage. */
+@custom-variant calm {
+  @media (prefers-reduced-motion: reduce) {
+    @slot;
+  }
+  @media (scripting: none) {
+    @slot;
+  }
+  &:where([data-calm], [data-calm] *) {
+    @slot;
+  }
+}
+
+/* Variante « short » : écran bas (< 600 px de haut, ex. téléphone en paysage). Pas d'épinglage possible,
+   les scènes épinglées passent en défilement normal (scène 3 : pluie GSAP simple). */
+@custom-variant short (@media (max-height: 599px));
+
+html {
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-neon);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-neon);
+  color: var(--color-bg);
+}
+
+/* Effet de lueur néon réutilisable sur un texte (titres uniquement, pas de petit texte) */
+.text-glow {
+  color: var(--color-neon);
+  text-shadow: 0 0 8px rgb(57 255 20 / 0.6), 0 0 24px rgb(57 255 20 / 0.3);
+}
+
+/* ---------- Accueil, scène 1 ---------- */
+
+/* Calque néon du H1 : allumé d'emblée si le mouvement est réduit (sans attendre le JS) */
+@media (prefers-reduced-motion: reduce) {
+  [data-h1-glow] {
+    opacity: 1;
+  }
+}
+
+/* Lettres du calque néon pendant l'intro : en ligne, pour garder exactement le retour à la ligne du H1 */
+.h1-char {
+  display: inline !important;
+}
+
+/* Bandeau des communes. Par défaut (sans JS, mouvement réduit, niveau static) : liste fixe qui passe à la ligne. */
+.communes-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.communes-list--clone {
+  display: none;
+}
+
+.communes-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+.communes-item:last-child .communes-sep {
+  display: none;
+}
+
+/* Mode défilement : une seule ligne de hauteur fixe (pas de saut de mise en page au chargement du JS) */
+@media (prefers-reduced-motion: no-preference) {
+  .communes-marquee:not([data-static]) {
+    overflow-x: clip;
+    -webkit-mask-image: linear-gradient(to right, transparent, var(--color-bg) 5%, var(--color-bg) 95%, transparent);
+    mask-image: linear-gradient(to right, transparent, var(--color-bg) 5%, var(--color-bg) 95%, transparent);
+  }
+
+  .communes-marquee:not([data-static]) .communes-track {
+    display: flex;
+    width: max-content;
+  }
+
+  .communes-marquee:not([data-static]) .communes-list {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+
+  .communes-marquee:not([data-static]) .communes-list--clone {
+    display: flex;
+  }
+
+  .communes-marquee:not([data-static]) .communes-item {
+    flex: none;
+    padding-right: 1.25rem;
+  }
+
+  .communes-marquee:not([data-static]) .communes-item:last-child .communes-sep {
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Accueil, scène 3 : flyers de la pluie (créés par JavaScript, décoratifs) ----------
+   Dessin en em (font-size = largeur du flyer) : papier jaune fluo, bandeau vert, logo, titre, 2 lignes, coin plié.
+   Univers PUB : vert + jaune fluo. Le coin coupé passe par clip-path, donc l'ombre néon est un drop-shadow. */
+.rain-flyer {
+  --rf-paper: var(--color-flyer-yellow);
+  --rf-band: var(--color-neon);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.06em;
+  padding: 0 0 0.07em;
+  overflow: hidden;
+  background: var(--rf-paper);
+  clip-path: polygon(0 0, 78% 0, 100% 18%, 100% 100%, 0 100%);
+  filter: drop-shadow(0 0 0.14em var(--glow-neon));
+  color: var(--color-on-neon);
+  pointer-events: none;
+}
+.rain-flyer--decor {
+  --rf-paper: var(--color-neon);
+  --rf-band: var(--color-flyer-yellow);
+}
+.rain-flyer .rf-head {
+  display: flex;
+  align-items: center;
+  gap: 0.06em;
+  height: 0.2em;
+  padding: 0 0.08em;
+  background: var(--rf-band);
+}
+.rain-flyer .rf-logo {
+  width: 0.11em;
+  height: 0.11em;
+  border: 0.025em solid var(--color-on-neon);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.02em var(--rf-band), inset 0 0 0 0.05em var(--color-on-neon);
+}
+.rain-flyer .rf-tag {
+  width: 0.2em;
+  height: 0.03em;
+  background: var(--color-on-neon);
+}
+.rain-flyer .rf-title {
+  display: block;
+  margin: 0.04em 0.08em 0.02em;
+  font-family: var(--font-display);
+  font-size: 0.3em;
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+}
+.rain-flyer .rf-line {
+  display: block;
+  width: 70%;
+  height: 0.035em;
+  margin: 0 0.08em;
+  background: var(--color-on-neon);
+  opacity: 0.75;
+}
+.rain-flyer .rf-line--short {
+  width: 42%;
+}
+/* Coin plié : petit triangle plus sombre dans l'angle coupé */
+.rain-flyer .rf-fold {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 22%;
+  height: 18%;
+  background: linear-gradient(225deg, transparent 50%, rgb(5 5 5 / 0.28) 50%);
+}
