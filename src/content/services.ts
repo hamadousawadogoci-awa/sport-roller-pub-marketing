@@ -15,6 +15,8 @@ export type Service = {
   court: string;
   /** Absent = pictogramme à la place de la photo (aucune photo fournie pour cette prestation) */
   photo?: ServicePhoto;
+  /** Images complémentaires affichées en entier (sans recadrage) sur la fiche de la prestation */
+  galerie?: readonly (ServicePhoto & { width: number; height: number; legende: string })[];
 };
 
 export const services: readonly Service[] = [
@@ -67,6 +69,15 @@ export const services: readonly Service[] = [
       slug: "parade-camion-01",
       alt: "Un camion publicitaire à plateau ouvert, bâché rouge et orange, transporte une équipe debout dans la circulation.",
     },
+    galerie: [
+      {
+        slug: "parade-camion-02",
+        width: 1080,
+        height: 1034,
+        alt: "Camion de parade vu de l'arrière, couvert de bâches publicitaires, avec les dimensions de chaque emplacement indiquées par des flèches (de 0,5 à 7 mètres).",
+        legende: "Emplacements publicitaires du camion et leurs dimensions.",
+      },
+    ],
   },
   {
     slug: "hotesses",

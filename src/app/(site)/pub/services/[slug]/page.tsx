@@ -144,6 +144,21 @@ export default async function Page({ params }: { params: Promise<Params> }) {
               <ServiceIcon slug={slug} className="size-24 text-neon" />
             </div>
           )}
+          {services
+            .find((s) => s.slug === slug)
+            ?.galerie?.map((img) => (
+              <figure key={img.slug} className="mt-4">
+                <Photo
+                  base={`/images/services/${img.slug}`}
+                  alt={img.alt}
+                  width={img.width}
+                  height={img.height}
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  className="h-auto w-full rounded-2xl border border-white/10"
+                />
+                <figcaption className="mt-2 text-sm text-muted">{img.legende}</figcaption>
+              </figure>
+            ))}
         </div>
       </Container>
 
