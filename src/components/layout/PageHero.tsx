@@ -1,5 +1,6 @@
 // En-tête commun des pages vitrine : surtitre, H1 néon, accroche et boutons (devis + WhatsApp par défaut).
 import Button from "@/components/ui/Button";
+import { heroRiseStyle, RevealTitle } from "@/components/ui/Reveal";
 import Container from "./Container";
 import { whatsappHref } from "@/content/contact";
 
@@ -23,11 +24,11 @@ export default function PageHero({ eyebrow, title, lead, actions, whatsappMessag
   return (
     <header className="border-b border-white/10 bg-gradient-to-b from-surface to-bg">
       <Container flush className="py-14 sm:py-20">
-        {eyebrow && <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-neon">{eyebrow}</p>}
-        <h1 className="max-w-3xl text-5xl text-text sm:text-7xl">{title}</h1>
-        {lead && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{lead}</p>}
+        {eyebrow && <p className="reveal-anim-rise mb-3 text-sm font-semibold uppercase tracking-widest text-neon">{eyebrow}</p>}
+        <RevealTitle as="h1" hero className="max-w-3xl text-5xl text-text sm:text-7xl">{title}</RevealTitle>
+        {lead && <p className="reveal-anim-rise mt-5 max-w-2xl text-lg leading-relaxed text-muted" style={heroRiseStyle(0.2)}>{lead}</p>}
         {buttons.length > 0 && (
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="reveal-anim-rise mt-8 flex flex-wrap gap-3" style={heroRiseStyle(0.3)}>
             {buttons.map((b, i) => (
               <Button
                 key={b.href}

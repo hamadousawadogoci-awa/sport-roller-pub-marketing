@@ -9,6 +9,7 @@ import { cours as coursStatiques, ageMinimumCours, fraisInscriptionFCFA, lieuxCo
 import { faq } from "@/content/faq";
 import { formatFCFA } from "@/lib/format";
 import { getPublicCourses } from "@/server/public-content";
+import { RevealTitle } from "@/components/ui/Reveal";
 
 export const revalidate = 60;
 
@@ -45,7 +46,7 @@ export default async function Page() {
         <ul className="grid gap-4 md:grid-cols-2">
           {cours.map((c) => (
             <li key={c.slug} id={c.slug} className="scroll-mt-24 rounded-2xl border border-white/10 bg-surface p-6">
-              <h2 className="text-3xl text-text">{c.nom}</h2>
+              <RevealTitle as="h2" className="text-3xl text-text">{c.nom}</RevealTitle>
               <p className="mt-2 leading-relaxed text-muted">{c.description}</p>
               <PriceTag amount={c.prixFCFA} unit={c.unite} className="mt-4" />
               <div className="mt-4">
@@ -62,7 +63,7 @@ export default async function Page() {
       </Container>
 
       <Container as="section" className="py-8">
-        <h2 className="text-4xl text-text">Lieux des cours en groupe</h2>
+        <RevealTitle as="h2" className="text-4xl text-text">Lieux des cours en groupe</RevealTitle>
         <p className="mt-3 max-w-2xl text-muted">
           Cours collectifs le samedi et le dimanche, selon le planning de chaque zone.
         </p>
@@ -82,7 +83,7 @@ export default async function Page() {
       </Container>
 
       <Container as="section" className="py-12">
-        <h2 className="text-4xl text-text">Questions sur les cours</h2>
+        <RevealTitle as="h2" className="text-4xl text-text">Questions sur les cours</RevealTitle>
         <div className="mt-6 divide-y divide-white/10 rounded-2xl border border-white/10 bg-surface">
           {questions.map((item) => (
             <details key={item.q} className="group px-5 py-4">

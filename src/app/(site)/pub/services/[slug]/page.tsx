@@ -17,6 +17,7 @@ import { servicesDetail } from "@/content/services-detail";
 import { formatFCFA } from "@/lib/format";
 import { getPublicServices } from "@/server/public-content";
 import { siteUrl } from "@/lib/site-url";
+import { RevealTitle } from "@/components/ui/Reveal";
 
 type Params = { slug: string };
 
@@ -76,32 +77,32 @@ export default async function Page({ params }: { params: Promise<Params> }) {
       <Container as="section" className="grid items-start gap-10 py-12 md:grid-cols-2">
         <div className="space-y-6">
           <div>
-            <h2 className="text-3xl text-text">En détail</h2>
+            <RevealTitle as="h2" className="text-3xl text-text">En détail</RevealTitle>
             <p className="mt-3 leading-relaxed text-muted">{detail?.description ?? service.court}</p>
           </div>
           {detail?.pour && (
             <div>
-              <h2 className="text-3xl text-text">Pour qui</h2>
+              <RevealTitle as="h2" className="text-3xl text-text">Pour qui</RevealTitle>
               <p className="mt-3 leading-relaxed text-muted">{detail.pour}</p>
             </div>
           )}
           {detail?.inclus && (
             <div>
-              <h2 className="text-3xl text-text">Ce qui est inclus</h2>
+              <RevealTitle as="h2" className="text-3xl text-text">Ce qui est inclus</RevealTitle>
               <p className="mt-3 leading-relaxed text-muted">{detail.inclus}</p>
             </div>
           )}
           <div className="rounded-2xl border border-white/10 bg-surface p-5">
             {service.basePrice === null ? (
               <>
-                <h2 className="text-3xl text-text">Tarif : sur devis</h2>
+                <RevealTitle as="h2" className="text-3xl text-text">Tarif : sur devis</RevealTitle>
                 <p className="mt-2 text-muted">
                   {detail ? `Le prix varie selon ${detail.tarifSelon}. ` : ""}Aucun paiement avant validation du devis.
                 </p>
               </>
             ) : (
               <>
-                <h2 className="text-3xl text-text">{service.pricingMode === "FIXED" ? "Tarif" : "Prix de base"}</h2>
+                <RevealTitle as="h2" className="text-3xl text-text">{service.pricingMode === "FIXED" ? "Tarif" : "Prix de base"}</RevealTitle>
                 <PriceTag amount={service.basePrice} className="mt-2" />
                 <p className="mt-2 text-muted">Le prix de votre projet est confirmé par devis avant tout paiement.</p>
               </>
@@ -155,7 +156,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
       </Container>
 
       <Container as="section" className="py-8">
-        <h2 className="text-3xl text-text">Nos autres prestations</h2>
+        <RevealTitle as="h2" className="text-3xl text-text">Nos autres prestations</RevealTitle>
         <ul className="mt-4 flex flex-wrap gap-2">
           {others.map((s) => (
             <li key={s.slug}>

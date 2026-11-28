@@ -8,6 +8,7 @@ import Button from "@/components/ui/Button";
 import { whatsappHref } from "@/content/contact";
 import { formatDateTime, formatFCFA } from "@/lib/format";
 import { getPaymentReturnView, type PaymentReturnView } from "@/server/payments";
+import { RevealTitle } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
   title: "Suivi de votre paiement",
@@ -46,7 +47,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
 
   return (
     <Container as="main" className="py-10">
-      <h1 className="font-display text-4xl tracking-wide sm:text-5xl">Votre paiement</h1>
+      <RevealTitle as="h1" hero className="font-display text-4xl tracking-wide sm:text-5xl">Votre paiement</RevealTitle>
       <div className="mt-6 max-w-2xl space-y-6">
         {!view ? (
           <Panel tone="ko" title="Paiement introuvable">

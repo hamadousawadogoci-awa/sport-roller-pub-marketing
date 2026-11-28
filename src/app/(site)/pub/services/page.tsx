@@ -22,7 +22,7 @@ export default function Page() {
         lead="Rendez votre marque visible sur le terrain. Choisissez une prestation pour voir le détail et demander votre devis."
       />
       <Container as="section" className="py-12">
-        <ServicesGrid />
+        <div data-no-reveal><ServicesGrid /></div>
       </Container>
     </main>
   );

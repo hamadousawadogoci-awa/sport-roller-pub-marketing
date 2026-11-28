@@ -16,7 +16,7 @@
 | Téléphone (appels) | +225 07 00 24 74 14 |
 | WhatsApp | +225 07 67 81 99 25 |
 | Téléphone secondaire | Non communiqué |
-| Email | conctat@sportrollerpub.com (confirmé le 25/11/2026) |
+| Email | contact@sportrollerpub.com (confirmé le 25/11/2026) |
 | Siège | Cocody, Abidjan |
 | Localisation / repères | Centre de formation au Campus de Cocody. Équipe également présente à Cocody Saint-Jean. |
 | Lien Google Maps | [À COMPLÉTER : lien direct vers le point du Campus de Cocody] |
@@ -254,7 +254,7 @@ Section volontairement non remplie pour l'instant. [À COMPLÉTER avant la mise 
 ## 11. Éléments restant à confirmer avant publication
 
 - [ ] Orthographe du nom du responsable : « Aïe Williams »
-- [x] Adresse email : « conctat@ » (confirmée le 25/11/2026)
+- [x] Adresse email : « contact@ » (confirmée le 25/11/2026)
 - [ ] Lien Google Maps du Campus de Cocody
 - [ ] Impression des flyers proposée ou non
 - [ ] Minimum de commande et délai de réservation des campagnes

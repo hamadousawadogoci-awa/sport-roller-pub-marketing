@@ -15,6 +15,7 @@ import Button from "@/components/ui/Button";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { buildTimeline, clientQuoteWhatsappHref } from "@/lib/quotes/tracking";
 import { getQuoteByGuestToken } from "@/server/quotes-read";
+import { RevealTitle } from "@/components/ui/Reveal";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -38,7 +39,7 @@ export default async function Page({ params }: { params: Promise<{ jeton: string
     <main>
       <Container className="max-w-3xl pb-16">
         <p className="text-sm font-semibold uppercase tracking-widest text-neon">Suivi de devis</p>
-        <h1 className="mt-2 break-all font-display text-4xl tracking-wide sm:text-5xl">Demande {quote.reference}</h1>
+        <RevealTitle as="h1" hero className="mt-2 break-all font-display text-4xl tracking-wide sm:text-5xl">Demande {quote.reference}</RevealTitle>
         <p className="mt-1 text-lg">{quote.service?.name ?? "Prestation à préciser"}</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <QuoteStatusBadge status={quote.status} />

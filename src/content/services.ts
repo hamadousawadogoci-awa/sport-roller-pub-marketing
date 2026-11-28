@@ -1,6 +1,6 @@
 // Prestations publicitaires — tarifs à compléter (étape 3 puis 5).
 // Source unique de la grille de l'accueil (scène 3) et de /pub. Les phrases courtes reprennent
-// docs/contenue/infos-entreprise.md §3 ; `photo` n'est renseigné que si le fichier existe dans public/images/services/.
+// docs/contenue/infos-entreprise.md §3 ; `photo` : fichiers `${slug}-640|1080.avif|webp` dans public/images/services/ (personnes en roller).
 export type ServicePhoto = {
   /** Nom du fichier sans suffixe : `${slug}-640.avif|webp` */
   slug: string;
@@ -24,8 +24,8 @@ export const services: readonly Service[] = [
     tarif: "sur devis",
     court: "Distribution professionnelle de flyers et prospectus dans les communes d'Abidjan et partout en Côte d'Ivoire.",
     photo: {
-      slug: "distribution-flyers-automobilistes-03",
-      alt: "Un agent en rollers distribue un flyer à un automobiliste dans la circulation à Abidjan.",
+      slug: "distribution-flyers-automobilistes-10",
+      alt: "Un patineur casqué, en rollers, tend un flyer par la vitre d'une voiture bleu foncé dans la circulation à Abidjan.",
     },
   },
   {
@@ -34,8 +34,8 @@ export const services: readonly Service[] = [
     tarif: "sur devis",
     court: "Des actions de communication de proximité pour rendre votre marque visible directement sur le terrain.",
     photo: {
-      slug: "visuel-distribution-flyers-01",
-      alt: "Visuel publicitaire « Distribution de flyers partout à Abidjan » : un agent en rollers au contact des automobilistes.",
+      slug: "distribution-flyers-automobilistes-12",
+      alt: "Un agent en rollers, casquette blanche, distribue des flyers aux automobilistes dans un embouteillage à Abidjan.",
     },
   },
   {
@@ -44,8 +44,8 @@ export const services: readonly Service[] = [
     tarif: "sur devis",
     court: "Faites découvrir votre marque grâce à des opérations promotionnelles et des animations au contact du public.",
     photo: {
-      slug: "equipe-agents-rollers-02",
-      alt: "Une équipe d'agents en rollers pose avec les supports d'une campagne publicitaire à Abidjan.",
+      slug: "equipe-agents-rollers-01",
+      alt: "Quatre agents en rollers, casqués et en tee-shirts orange, tiennent des flyers devant une grande affiche publicitaire.",
     },
   },
   {
@@ -54,8 +54,8 @@ export const services: readonly Service[] = [
     tarif: "sur devis",
     court: "Des campagnes de terrain pour informer, sensibiliser et mobiliser les populations.",
     photo: {
-      slug: "campagne-sensibilisation-flyer-01",
-      alt: "Gros plan sur un flyer de campagne de sensibilisation tenu par un agent.",
+      slug: "equipe-agents-rollers-03",
+      alt: "Un groupe d'agents en rollers, casqués et en tee-shirts blancs, tient des flyers sur une avenue d'Abidjan.",
     },
   },
   {
@@ -63,12 +63,20 @@ export const services: readonly Service[] = [
     nom: "Parades publicitaires avec camions",
     tarif: "sur devis",
     court: "Faites circuler votre message grâce à des parades mobiles dans les zones ciblées.",
+    photo: {
+      slug: "parade-camion-01",
+      alt: "Un camion publicitaire à plateau ouvert, bâché rouge et orange, transporte une équipe debout dans la circulation.",
+    },
   },
   {
     slug: "hotesses",
     nom: "Hôtesses événementielles",
     tarif: "sur devis",
     court: "Des hôtesses pour accueillir, orienter et accompagner le public lors de vos événements.",
+    photo: {
+      slug: "hotesse-evenementielle-01",
+      alt: "Un groupe d'hôtesses en tee-shirts orange et pantalons noirs pose devant un camion publicitaire aux couleurs vives.",
+    },
   },
   {
     slug: "collecte-donnees",
@@ -76,8 +84,8 @@ export const services: readonly Service[] = [
     tarif: "sur devis",
     court: "Collecte d'informations sur le terrain pour mieux connaître vos prospects et votre marché.",
     photo: {
-      slug: "distribution-porte-a-porte-01",
-      alt: "Un agent en rollers dépose un flyer devant la porte d'un commerce à Abidjan.",
+      slug: "distribution-flyers-automobilistes-03",
+      alt: "Un agent en rollers, bonnet noir, tend un papier à un conducteur par la fenêtre d'une voiture rouge arrêtée dans le trafic.",
     },
   },
 ];

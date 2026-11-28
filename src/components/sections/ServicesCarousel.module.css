@@ -1,0 +1,149 @@
+/* Carrousel 3D des prestations : géométrie en CSS pur (anneau de cartes), couleurs = variables de la charte.
+   --n (nombre de cartes) est posé en ligne ; --w = largeur d'une carte ; --r = rayon de l'anneau.
+   Aucun `display` ici : l'affichage / le masquage (variante `calm:`) est géré par un conteneur Tailwind. */
+
+.root {
+  --w: clamp(11rem, min(70vw, 21rem, calc((100svh - 22rem) * 0.8)), 21rem);
+  --r: calc(var(--w) * 1.1); /* repli si le navigateur ne connaît pas tan() */
+  position: relative;
+  overflow-x: clip; /* l'anneau déborde sur les côtés : jamais de défilement horizontal */
+  padding-block: 0.5rem 0.25rem; /* place pour la lueur de la carte de face */
+}
+
+/* Anneau sans écart entre cartes voisines : r = (w / 2) / tan(π / n) */
+@supports (width: calc(tan(1) * 1px)) {
+  .root {
+    --r: calc(var(--w) / 2 / tan(pi / var(--n)));
+  }
+}
+
+.viewport {
+  position: relative;
+  height: calc(var(--w) * 1.25); /* cartes en 4/5 */
+  perspective: calc(var(--w) * 4);
+  touch-action: pan-y; /* le glisser horizontal est à nous, le défilement vertical reste au navigateur */
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.viewport:active {
+  cursor: grabbing;
+}
+
+/* Sol lumineux sous l'anneau (décor) */
+.floor {
+  position: absolute;
+  left: 50%;
+  bottom: -1.25rem;
+  width: calc(var(--w) * 1.7);
+  height: 3rem;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, var(--glow-neon-soft), transparent);
+  pointer-events: none;
+}
+
+/* Recule tout l'anneau : la carte de face est ainsi à z = 0, donc à sa taille réelle */
+.depth {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--r) * -1));
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Le `transform` de chaque carte (rotateY + translateZ) est posé en ligne ; l'opacité est animée par le script */
+.card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--w);
+  height: 100%;
+  margin-left: calc(var(--w) / -2);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.link {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-asphalt-edge);
+  border-radius: 0.875rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  -webkit-user-drag: none;
+}
+
+/* Halo néon de la carte de face (opacité animée) */
+.glow {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-neon);
+  border-radius: 0.875rem;
+  box-shadow:
+    0 0 26px var(--glow-neon),
+    inset 0 0 18px var(--glow-neon-soft);
+  pointer-events: none;
+}
+
+/* Photo un peu plus grande que la carte : le script la décale légèrement selon l'angle (parallaxe) */
+.photo {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.2);
+  will-change: transform;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.fallback {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(closest-side, var(--glow-neon-soft), transparent);
+}
+
+/* Voile sombre sous le texte : lisible sur n'importe quelle photo */
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-bg) 96%, transparent) 0%,
+    color-mix(in srgb, var(--color-bg) 75%, transparent) 32%,
+    transparent 64%
+  );
+  pointer-events: none;
+}
+
+.caption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 0.875rem;
+}
+
+.clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}

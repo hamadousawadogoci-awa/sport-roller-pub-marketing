@@ -4,12 +4,17 @@ type ContainerProps = {
   as?: "div" | "main" | "section";
   flush?: boolean;
   className?: string;
+  /** Section : ses blocs apparaissent en fondu au défilement (RevealDriver). `false` pour une section déjà animée. */
+  reveal?: boolean;
   children: React.ReactNode;
 };
 
-export default function Container({ as: Tag = "div", flush = false, className = "", children }: ContainerProps) {
+export default function Container({ as: Tag = "div", flush = false, className = "", reveal = true, children }: ContainerProps) {
   return (
-    <Tag className={`mx-auto w-full max-w-7xl px-4 sm:px-6 ${flush ? "" : "pt-8"} ${className}`.trim()}>
+    <Tag
+      data-reveal={Tag === "section" && reveal ? "section" : undefined}
+      className={`mx-auto w-full max-w-7xl px-4 sm:px-6 ${flush ? "" : "pt-8"} ${className}`.trim()}
+    >
       {children}
     </Tag>
   );

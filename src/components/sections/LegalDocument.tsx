@@ -2,6 +2,7 @@
 // `ToComplete` affiche un emplacement visible pour toute information que le client doit encore fournir.
 import type { ReactNode } from "react";
 import Container from "@/components/layout/Container";
+import { RevealTitle } from "@/components/ui/Reveal";
 
 export type LegalArticle = { id: string; title: string; body: ReactNode };
 
@@ -29,7 +30,7 @@ export default function LegalDocument({ title, intro, articles }: LegalDocumentP
       >
         Version provisoire, à faire valider par un juriste avant mise en ligne.
       </p>
-      <h1 className="font-display text-4xl uppercase leading-tight text-text sm:text-5xl">{title}</h1>
+      <RevealTitle as="h1" hero className="font-display text-4xl uppercase leading-tight text-text sm:text-5xl">{title}</RevealTitle>
       {intro ? <div className="mt-4 max-w-3xl text-base leading-relaxed text-text">{intro}</div> : null}
 
       <nav aria-label="Sommaire" className="mt-8 max-w-3xl rounded-lg bg-surface p-4">
@@ -46,7 +47,7 @@ export default function LegalDocument({ title, intro, articles }: LegalDocumentP
 
       <div className="mt-10 max-w-3xl space-y-10">
         {articles.map((a, i) => (
-          <section key={a.id} id={a.id} aria-labelledby={`${a.id}-t`} className="scroll-mt-24">
+          <section key={a.id} id={a.id} aria-labelledby={`${a.id}-t`} data-reveal="fade" className="scroll-mt-24">
             <h2 id={`${a.id}-t`} className="font-display text-2xl uppercase text-text sm:text-3xl">
               <span className="text-neon" aria-hidden="true">{i + 1}. </span>
               <span className="sr-only">Article {i + 1} : </span>

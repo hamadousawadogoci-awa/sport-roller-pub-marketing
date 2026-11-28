@@ -4,9 +4,9 @@ import { communes } from "./communes";
 
 export const entreprise = {
   nom: "SPORT ROLLER PUB MARKETING",
-  phone: { e164: "+2250700247414", display: "+225 07 00 24 74 14" },
-  whatsapp: { e164: "+2250767819925", display: "+225 07 67 81 99 25" },
-  email: "conctat@sportrollerpub.com",
+  phone: { e164: "+2250700247414", display: "+225 07 00 24 74 14", short: "07 00 24 74 14" },
+  whatsapp: { e164: "+2250767819925", display: "+225 07 67 81 99 25", short: "07 67 81 99 25" },
+  email: "contact@sportrollerpub.com",
   address: {
     locality: "Cocody",
     city: "Abidjan",

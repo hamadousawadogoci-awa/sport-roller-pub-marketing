@@ -6,6 +6,8 @@
 //    - niveau lite, ou Matter pas encore chargé : pluie GSAP sans collision (bounce.out).
 //    - si le visiteur dépasse la progression 0,25 avant la fin : on fige tout de suite (simulation accélérée).
 //  Phase B (scrub 0,6, progression 0,25 → 0,9) : chaque flyer rejoint le rectangle de sa carte, puis fondu flyers → cartes.
+//    Carrousel 3D : un seul marqueur data-anim="card" (le carrousel entier). Plusieurs flyers convergent alors vers le
+//    rectangle de la carte de face (`[data-flyer-target]`), puis le carrousel apparaît en fondu à leur place.
 //    Elle part de la pile mémorisée (px, py, pr) : en remontant elle s'inverse jusqu'à la pile, sans relancer la physique.
 //  Écran bas (< 600 px) : pas de sticky, pluie GSAP simple déclenchée à l'arrivée de la scène.
 //  Uniquement transform et opacity ; will-change seulement quand la scène est à l'écran.
@@ -19,6 +21,8 @@ const PHASE_A_MIN_MS = 800; // avant ce délai, on ne teste pas l'immobilité (l
 const PHASE_B_FROM = 0.25; // plus tôt qu'à l'origine (0,35) : moins de temps mort une fois la pile au sol
 const PHASE_B_TO = 0.9;
 const DECOR_COUNT = 10;
+/** Nombre de flyers qui se fondent dans le carrousel (marqueur unique) : ordinateur / mobile */
+const CAROUSEL_FLYERS = { desktop: 8, mobile: 5 };
 const FLOOR_PAD = 6; // px entre le sol et le bas de la scène
 /** Part des flyers déjà visibles en haut de l'écran dès le début de la pluie (pas d'écran vide à l'entrée) */
 const VISIBLE_AT_START = 0.5;
@@ -64,6 +68,8 @@ export function initServices(section: HTMLElement, tier: DeviceTier): () => void
   const layer = section.querySelector<HTMLElement>('[data-anim="flyers"]');
   const cards = gsap.utils.toArray<HTMLElement>('[data-anim="card"]', section);
   if (!stage || !layer || cards.length === 0) return () => {};
+  // Un seul élément marqué = le carrousel : sa cible visuelle est la carte de face, pas son rectangle entier
+  const isCarousel = cards.length === 1;
 
   // Amélioration progressive : on ne masque les cartes que si la scène est encore hors écran
   if (section.getBoundingClientRect().top < window.innerHeight) return () => {};
@@ -79,7 +85,9 @@ export function initServices(section: HTMLElement, tier: DeviceTier): () => void
 
   const mm = gsap.matchMedia();
   mm.add(
-    { isMobile: "(max-width: 767px)", reduce: "(prefers-reduced-motion: reduce)", short: "(max-height: 599px)" },
+    // `always` : gsap.matchMedia n'exécute la fonction que si AU MOINS UNE condition correspond ; sans elle, un écran
+    // d'ordinateur ordinaire (ni mobile, ni bas, ni mouvement réduit) ne lançait jamais l'animation.
+    { always: "(min-width: 0px)", isMobile: "(max-width: 767px)", reduce: "(prefers-reduced-motion: reduce)", short: "(max-height: 599px)" },
     (ctx) => {
       const { isMobile, reduce, short } = ctx.conditions ?? {};
       if (reduce) return; // grille affichée directement, sans flyers (CSS `calm:` + aucun masquage)
@@ -120,8 +128,11 @@ export function initServices(section: HTMLElement, tier: DeviceTier): () => void
           setO: setter("opacity"),
         };
       };
+      const targets = isCarousel
+        ? Array.from({ length: isMobile ? CAROUSEL_FLYERS.mobile : CAROUSEL_FLYERS.desktop }, () => cards[0] as HTMLElement)
+        : cards;
       const flyers: Flyer[] = [
-        ...cards.map((card) => makeFlyer(card)),
+        ...targets.map((card) => makeFlyer(card)),
         ...Array.from({ length: decorCount }, () => makeFlyer(null)),
       ];
       const setCardOpacity = cards.map((card) => gsap.quickSetter(card, "opacity") as (v: number) => void);
@@ -139,7 +150,7 @@ export function initServices(section: HTMLElement, tier: DeviceTier): () => void
         const origin = stage.getBoundingClientRect();
         flyers.forEach((f) => {
           if (!f.card) return;
-          const r = f.card.getBoundingClientRect();
+          const r = (isCarousel ? f.card.querySelector<HTMLElement>("[data-flyer-target]") : null)?.getBoundingClientRect() ?? f.card.getBoundingClientRect();
           f.tx = r.left - origin.left + r.width / 2 - f.w / 2;
           f.ty = r.top - origin.top + r.height / 2 - f.h / 2;
           // Échelle uniforme : le dessin du flyer ne doit pas être étiré

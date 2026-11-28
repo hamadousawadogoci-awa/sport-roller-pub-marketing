@@ -7,6 +7,7 @@ import JsonLd from "@/components/layout/JsonLd";
 import ProductGallery from "@/components/shop/ProductGallery";
 import VariantSelector from "@/components/shop/VariantSelector";
 import { getProductBySlug } from "@/server/products";
+import { RevealTitle } from "@/components/ui/Reveal";
 
 export const dynamic = "force-dynamic";
 
@@ -54,7 +55,7 @@ export default async function Page({ params }: Props) {
         <ProductGallery images={p.images} name={p.name} />
         <div>
           <p className="text-xs uppercase tracking-wide text-muted">{p.category}</p>
-          <h1 className="mt-1 font-display text-4xl tracking-wide sm:text-5xl">{p.name}</h1>
+          <RevealTitle as="h1" hero className="mt-1 font-display text-4xl tracking-wide sm:text-5xl">{p.name}</RevealTitle>
           <p className="mt-4 whitespace-pre-line text-muted">{p.description}</p>
           <div className="mt-6">
             <VariantSelector variants={p.variants} />

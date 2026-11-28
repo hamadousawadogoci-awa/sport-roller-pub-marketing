@@ -10,6 +10,7 @@ import { requireProfile } from "@/lib/auth";
 import { formatFCFA } from "@/lib/format";
 import { isOnlinePaymentEnabled } from "@/lib/payment/config";
 import { describePayableForProfile, type PayableView } from "@/server/payments";
+import { RevealTitle } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = { title: "Paiement en ligne", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -27,7 +28,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
 
   return (
     <Container as="main" className="py-10">
-      <h1 className="font-display text-4xl tracking-wide sm:text-5xl">Paiement en ligne</h1>
+      <RevealTitle as="h1" hero className="font-display text-4xl tracking-wide sm:text-5xl">Paiement en ligne</RevealTitle>
       <div className="mt-6 max-w-2xl space-y-5 rounded-2xl border border-white/10 bg-surface p-5 sm:p-6">
         {!view ? (
           <>

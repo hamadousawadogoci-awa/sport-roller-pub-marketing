@@ -1,4 +1,4 @@
-// Scène 3 — LA PLUIE DE FLYERS. Balisage rendu côté serveur : titre, paragraphe et grille de liens (ServicesGrid)
+// Scène 3 — LA PLUIE DE FLYERS. Balisage rendu côté serveur : titre, paragraphe et prestations (ServicesGrid : carrousel 3D + grille de liens de repli)
 // sont du vrai HTML, complet et navigable sans JavaScript. FlyerRain (client) crée les flyers décoratifs
 // (clones aria-hidden) dans le calque `flyers` et ne masque les cartes que juste avant la pluie.
 // Conteneur de hauteur fixe (200 svh) + scène sticky : charger l'animation plus tard ne décale rien.

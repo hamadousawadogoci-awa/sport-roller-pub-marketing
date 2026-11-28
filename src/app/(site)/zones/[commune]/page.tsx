@@ -13,6 +13,7 @@ import { communesTextes, getCommuneTexte } from "@/content/communes-textes";
 import { whatsappHref } from "@/content/contact";
 import { getPublicServices } from "@/server/public-content";
 import { siteUrl } from "@/lib/site-url";
+import { RevealTitle } from "@/components/ui/Reveal";
 
 type Params = { commune: string };
 
@@ -78,7 +79,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
       </Container>
 
       <Container as="section" className="py-8">
-        <h2 className="text-4xl text-text">Nos prestations à {commune.name}</h2>
+        <RevealTitle as="h2" className="text-4xl text-text">Nos prestations à {commune.name}</RevealTitle>
         <p className="mt-3 max-w-3xl leading-relaxed text-muted">{texte.servicesTexte}</p>
         <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {featured.map((s) => (
@@ -97,7 +98,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
       </Container>
 
       <Container as="section" className="py-12">
-        <h2 className="text-4xl text-text">Cours de roller à {commune.name}</h2>
+        <RevealTitle as="h2" className="text-4xl text-text">Cours de roller à {commune.name}</RevealTitle>
         <p className="mt-3 max-w-3xl leading-relaxed text-muted">{texte.coursTexte}</p>
         <div className="mt-5 flex flex-wrap gap-3">
           <Button href="/roller/cours" variant="outline">Voir les formules et tarifs</Button>
@@ -107,7 +108,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
 
       <Container as="section" className="py-8">
         <div className="rounded-2xl border border-neon/40 bg-surface p-6 sm:p-10">
-          <h2 className="text-3xl text-text sm:text-4xl">Un projet à {commune.name} ?</h2>
+          <RevealTitle as="h2" className="text-3xl text-text sm:text-4xl">Un projet à {commune.name} ?</RevealTitle>
           <p className="mt-2 text-muted">Réponse rapide sur WhatsApp. Disponibles toute l&apos;année.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button href="/pub/devis" size="lg">Demander un devis</Button>

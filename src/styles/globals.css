@@ -256,3 +256,44 @@ h3 {
   height: 18%;
   background: linear-gradient(225deg, transparent 50%, rgb(5 5 5 / 0.28) 50%);
 }
+
+/* ---------- Apparitions des titres et des textes (src/components/ui/Reveal.tsx) ---------- */
+
+/* Masque d'un mot : le mot monte depuis le bas du masque. Marges négatives = aucun effet sur la mise en page. */
+.reveal-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0 0.06em 0.12em 0;
+  margin: 0 -0.06em -0.12em 0;
+}
+
+@keyframes reveal-word {
+  from {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+}
+
+/* Montée sans fondu : le texte du chapô reste peint dès la première image (LCP) */
+@keyframes reveal-rise {
+  from {
+    transform: translateY(0.75rem);
+  }
+}
+
+/* Titre du haut de page : animation CSS pure, elle démarre dès le premier affichage (sans attendre React).
+   Désactivée par la variante calm : mouvement réduit, JavaScript coupé, niveau « static ». */
+@utility reveal-anim-word {
+  animation: reveal-word 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0s) both;
+  @variant calm {
+    animation: none;
+  }
+}
+
+@utility reveal-anim-rise {
+  animation: reveal-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0s) both;
+  @variant calm {
+    animation: none;
+  }
+}

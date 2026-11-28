@@ -9,6 +9,7 @@ import PriceTag from "@/components/ui/PriceTag";
 import { ageMinimumCours, lieuxCoursCollectifs } from "@/content/cours";
 import { getPublicCourses } from "@/server/public-content";
 import { whatsappHref } from "@/content/contact";
+import { RevealTitle } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
   title: "Cours de roller à Abidjan : domicile, individuel et groupe",
@@ -36,7 +37,7 @@ export default async function Page() {
       />
 
       <Container as="section" className="py-12">
-        <h2 className="text-4xl text-text">Nos formules</h2>
+        <RevealTitle as="h2" className="text-4xl text-text">Nos formules</RevealTitle>
         <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {cours.map((c) => (
             <li key={c.slug}>
@@ -72,7 +73,7 @@ export default async function Page() {
       </Container>
 
       <Container as="section" className="py-12">
-        <h2 className="text-4xl text-text">Où ont lieu les cours en groupe ?</h2>
+        <RevealTitle as="h2" className="text-4xl text-text">Où ont lieu les cours en groupe ?</RevealTitle>
         <ul className="mt-6 flex flex-wrap gap-2">
           {lieuxCoursCollectifs.map((l) => (
             <li key={l.slug}>
@@ -93,7 +94,7 @@ export default async function Page() {
 
       <Container as="section" className="py-8">
         <div className="rounded-2xl border border-neon/40 bg-surface p-6 sm:p-10">
-          <h2 className="text-3xl text-text sm:text-4xl">Du matériel pour rouler</h2>
+          <RevealTitle as="h2" className="text-3xl text-text sm:text-4xl">Du matériel pour rouler</RevealTitle>
           <p className="mt-2 text-muted">Rollers, protections, casques, roues et pièces : retrouvez notre boutique.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button href="/boutique" variant="outline" size="lg">Voir la boutique</Button>

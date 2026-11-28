@@ -6,6 +6,7 @@ import ContactForm from "@/components/forms/ContactForm";
 import Button from "@/components/ui/Button";
 import { emailHref, entreprise, phoneHref, whatsappHref } from "@/content/contact";
 import { faq } from "@/content/faq";
+import { RevealTitle } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
   title: "Contact : WhatsApp, téléphone et email, Abidjan",
@@ -53,13 +54,13 @@ export default function Page() {
         </div>
 
         <section aria-labelledby="form-titre" className="rounded-2xl border border-white/10 bg-surface p-5 sm:p-8">
-          <h2 id="form-titre" className="mb-5 text-3xl text-text">Écrivez-nous</h2>
+          <RevealTitle as="h2" id="form-titre" className="mb-5 text-3xl text-text">Écrivez-nous</RevealTitle>
           <ContactForm />
         </section>
       </Container>
 
       <Container as="section" className="py-8">
-        <h2 className="text-4xl text-text">Questions fréquentes</h2>
+        <RevealTitle as="h2" className="text-4xl text-text">Questions fréquentes</RevealTitle>
         <div className="mt-6 divide-y divide-white/10 rounded-2xl border border-white/10 bg-surface">
           {faq.map((item) => (
             <details key={item.q} className="group px-5 py-4">

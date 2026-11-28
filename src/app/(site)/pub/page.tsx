@@ -7,6 +7,7 @@ import ServicesGrid from "@/components/sections/ServicesGrid";
 import Button from "@/components/ui/Button";
 import { whatsappHref } from "@/content/contact";
 import { getPublicServices } from "@/server/public-content";
+import { RevealTitle } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
   title: "Publicité terrain, flyers et street marketing à Abidjan",
@@ -35,19 +36,19 @@ export default async function Page() {
       />
 
       <Container as="section" className="py-12" >
-        <h2 className="text-4xl text-text">Nos prestations</h2>
+        <RevealTitle as="h2" className="text-4xl text-text">Nos prestations</RevealTitle>
         <p className="mt-3 max-w-2xl text-muted">
           Chaque campagne est organisée selon vos objectifs.{" "}
           {allOnQuote ? "Toutes nos prestations se font sur devis." : "Le tarif de chaque prestation est indiqué sur sa fiche."}
         </p>
-        <ServicesGrid className="mt-8" />
+        <div data-no-reveal className="mt-8"><ServicesGrid /></div>
         <div className="mt-6">
           <Button href="/pub/services" variant="outline">Voir toutes les prestations</Button>
         </div>
       </Container>
 
       <Container as="section" className="py-8">
-        <h2 className="text-4xl text-text">Comment ça marche</h2>
+        <RevealTitle as="h2" className="text-4xl text-text">Comment ça marche</RevealTitle>
         <ol className="mt-6 grid gap-3 md:grid-cols-3">
           {etapes.map(([titre, texte], i) => (
             <li key={titre} className="rounded-2xl border border-white/10 bg-surface p-5">
@@ -60,7 +61,7 @@ export default async function Page() {
       </Container>
 
       <Container as="section" className="py-12">
-        <h2 className="text-4xl text-text">Nous intervenons à…</h2>
+        <RevealTitle as="h2" className="text-4xl text-text">Nous intervenons à…</RevealTitle>
         <p className="mt-3 max-w-2xl text-muted">
           Dans toutes les communes d&apos;Abidjan et dans les autres villes de Côte d&apos;Ivoire.
         </p>
@@ -69,7 +70,7 @@ export default async function Page() {
 
       <Container as="section" className="py-8">
         <div className="rounded-2xl border border-neon/40 bg-surface p-6 sm:p-10">
-          <h2 className="text-3xl text-text sm:text-4xl">Parlons de votre campagne</h2>
+          <RevealTitle as="h2" className="text-3xl text-text sm:text-4xl">Parlons de votre campagne</RevealTitle>
           <p className="mt-2 text-muted">Réponse rapide sur WhatsApp. Disponibles toute l&apos;année.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button href="/pub/devis" size="lg">Demander un devis</Button>
