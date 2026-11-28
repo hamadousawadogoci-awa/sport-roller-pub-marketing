@@ -305,21 +305,8 @@ export default function ServicesCarousel({
               </div>
             </div>
 
-            <div className="mt-6 flex items-center justify-center gap-2 sm:gap-3">
-              <button type="button" aria-label="Prestation précédente" className={controlClass} onClick={() => motionRef.current?.prev()}>
-                <ArrowIcon flip />
-              </button>
-              <button
-                type="button"
-                aria-label={userPaused ? "Reprendre la rotation automatique" : "Mettre en pause la rotation automatique"}
-                aria-pressed={userPaused}
-                className={controlClass}
-                onClick={toggleAutoplay}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="currentColor">
-                  {userPaused ? <path d="M7 4l13 8-13 8z" /> : <path d="M6 4h4v16H6zM14 4h4v16h-4z" />}
-                </svg>
-              </button>
+            {/* Points sur leur propre ligne, boutons centrés dessous : la flèche « suivant » reste hors de la zone du bouton de contact flottant (bas droite). */}
+            <div className="mt-6 flex flex-col items-center gap-3">
               {count <= 9 ? (
                 <div className="flex items-center">
                   {services.map((service, i) => (
@@ -344,9 +331,25 @@ export default function ServicesCarousel({
                   {active + 1} / {count}
                 </span>
               )}
-              <button type="button" aria-label="Prestation suivante" className={controlClass} onClick={() => motionRef.current?.next()}>
-                <ArrowIcon />
-              </button>
+              <div className="flex items-center justify-center gap-3">
+                <button type="button" aria-label="Prestation précédente" className={controlClass} onClick={() => motionRef.current?.prev()}>
+                  <ArrowIcon flip />
+                </button>
+                <button
+                  type="button"
+                  aria-label={userPaused ? "Reprendre la rotation automatique" : "Mettre en pause la rotation automatique"}
+                  aria-pressed={userPaused}
+                  className={controlClass}
+                  onClick={toggleAutoplay}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="currentColor">
+                    {userPaused ? <path d="M7 4l13 8-13 8z" /> : <path d="M6 4h4v16H6zM14 4h4v16h-4z" />}
+                  </svg>
+                </button>
+                <button type="button" aria-label="Prestation suivante" className={controlClass} onClick={() => motionRef.current?.next()}>
+                  <ArrowIcon />
+                </button>
+              </div>
             </div>
 
             <p className="sr-only" aria-live={announce ? "polite" : "off"} aria-atomic="true">

@@ -3,7 +3,7 @@
    Aucun `display` ici : l'affichage / le masquage (variante `calm:`) est géré par un conteneur Tailwind. */
 
 .root {
-  --w: clamp(11rem, min(70vw, 21rem, calc((100svh - 22rem) * 0.8)), 21rem);
+  --w: clamp(11rem, min(70vw, 21rem, calc((100svh - 24.5rem) * 0.8)), 21rem);
   --r: calc(var(--w) * 1.1); /* repli si le navigateur ne connaît pas tan() */
   position: relative;
   overflow-x: clip; /* l'anneau déborde sur les côtés : jamais de défilement horizontal */
