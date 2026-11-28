@@ -41,6 +41,10 @@ enum QuoteStatus {
   ACCEPTED
   PAID
   REJECTED
+  /// Devis instantané : acompte payé (webhook) → réservation confirmée
+  CONFIRMED
+  /// Annulé par l'entreprise
+  CANCELLED
 }
 
 /// Unité de durée d'une prestation demandée dans un devis
@@ -243,7 +247,7 @@ model Quote {
   desiredDate     DateTime?     @db.Date
   /// Lieu hors liste des zones (autre ville, adresse précise…)
   otherLocation   String?
-  /// Origine de la demande : SERVICE_PAGE | FREE_FORM
+  /// Origine de la demande : SERVICE_PAGE | FREE_FORM | INSTANT (devis instantané /pub/devis, prix calculé)
   source          String        @default("SERVICE_PAGE")
   /// Empreinte SHA-256 salée de l'adresse IP (anti-abus) — jamais l'IP en clair
   ipHash          String?
@@ -262,6 +266,7 @@ model Quote {
   acceptedAt      DateTime?     @db.Timestamptz(3)
   paidAt          DateTime?     @db.Timestamptz(3)
   rejectedAt      DateTime?     @db.Timestamptz(3)
+  cancelledAt     DateTime?     @db.Timestamptz(3)
   rejectionReason String?
   adminNote       String?
   createdAt       DateTime      @default(now()) @db.Timestamptz(3)

@@ -119,3 +119,10 @@ Noter ici chaque choix important (fournisseur de paiement, tarifs, hébergement�
 
 - 2026-11-28 — Vidéo de présentation : export image par image de /motion?render=1 (Chromium + ffmpeg), vidéo client incrustée dans la colonne centrale ; master privé dans public/videos/, versions web 720p/1080p dans public/media/optimise/.
 - 2026-11-28 — Accueil : bloc « Découvrez-nous en vidéo » sous la scène 1, lecture au clic seulement (preload="none"), 720p mobile / 1080p ≥ 1024 px.
+- 2026-11-28 — Devis instantané /pub/devis : tarifs du client dans un seul fichier `src/lib/quotes/instant-pricing.ts` (flyers 250/15 000 ½ j, 500/25 000 j ; réduction 20 % ≥ 1 000, 25 % ≥ 2 000, 30 % ≥ 5 000 ; 1 500–1 999 = 20 %) ; hôtesses 20 000 ½ j / 25 000 j par hôtesse et par jour, sans réduction ; caravane « à partir de 260 000 FCFA/j » = demande sans paiement (règle 3).
+- 2026-11-28 — Acompte 30 % arrondi au franc supérieur ; réduction arrondie au franc inférieur ; frais SasPay payés par l'entreprise (`fee_charge_mode: DEDUCTED`, variable PAYMENT_FEE_MODE).
+- 2026-11-28 — Statuts : demande = ACCEPTED (prix calculé, acompte en attente) ; acompte payé → CONFIRMED automatiquement par le webhook ; CANCELLED ajouté (transition admin, pas encore de bouton dans /admin). Origine `INSTANT`.
+- 2026-11-28 — Communes du devis : une seule liste de pastilles (13 communes de communes.ts + quartiers de Cocody juste après Cocody, marqués « Cocody »), bouton « Tout Abidjan ».
+- 2026-11-28 — Limite de 100 000 flyers en ligne (au-delà : appel/WhatsApp) ; date souhaitée à partir de demain ; acompte payable jusqu'à la veille (validUntil = date souhaitée).
+- 2026-11-28 — Case « J'accepte d'être recontacté » supprimée du devis instantané (la réservation vaut accord, consentContact = true) ; formulaire sur mesure gardé en bas de /pub/devis (repliable) pour les autres prestations.
+- 2026-11-28 — Reprise du paiement : référence + jeton gardés dans le navigateur (localStorage), bandeau « Reprendre le paiement » ; aussi via le lien de suivi envoyé par email.

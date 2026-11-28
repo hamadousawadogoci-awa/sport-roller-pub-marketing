@@ -33,6 +33,8 @@ import type { PaymentProvider, ProviderTransaction, WebhookEvent } from "@/lib/p
 import { PaymentProviderError } from "@/lib/payment/types";
 import { payRequestSchema, type PayRequest } from "@/lib/payment/validation";
 import { hashGuestToken } from "@/lib/quotes/guest-token";
+import { parseInstantDetails } from "@/lib/quotes/instant-details";
+import { clientInstantConfirmedEmail, companyInstantConfirmedEmail, type InstantEmailInfo } from "@/lib/quotes/instant-emails";
 import { canTransition } from "@/lib/quotes/status";
 import type { Prisma } from "@/generated/prisma/client";
 import { confirmBookingPaymentTx, holdBookingForPayment, releaseBookingHoldTx } from "./bookings";
@@ -140,7 +142,12 @@ type PreparedTarget = {
   amount: number;
   description: string;
   customer: { name: string; email: string; phone: string | null };
+  /** Page de retour après paiement (défaut : /paiement/confirmation). */
+  returnPath?: string;
 };
+
+/** Page de retour du devis instantané (/pub/devis) : numéro de réservation + récapitulatif. */
+export const INSTANT_QUOTE_RETURN_PATH = "/pub/devis/confirmation";
 
 type OwnerCheck = "OK" | "LOGIN" | "DENIED";
 
@@ -289,6 +296,8 @@ type LockedQuote = {
   profileId: string | null;
   guestTokenHash: string | null;
   pricedAmount: number | null;
+  depositAmount: number | null;
+  source: string;
   validUntil: Date | null;
   contactName: string;
   contactPhone: string;
@@ -302,11 +311,14 @@ function sameHash(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-/** Devis : payable seulement au statut ACCEPTED (règle n° 3), au prix validé par l'entreprise. */
+/**
+ * Devis : payable seulement au statut ACCEPTED (règle n° 3), au prix validé par l'entreprise — ou, pour le devis
+ * instantané, au prix calculé par le serveur à la création. Si un acompte est enregistré, seul l'acompte se paie.
+ */
 async function prepareQuote(tx: Tx, req: PayRequest, ctx: StartPaymentContext, now: Date): Promise<PreparedTarget> {
   const rows = await tx.$queryRaw<LockedQuote[]>`
     SELECT q."id", q."reference", q."status"::text AS "status", q."profileId"::text AS "profileId", q."guestTokenHash",
-           q."pricedAmount", q."validUntil", q."contactName", q."contactPhone", q."contactEmail", s."name" AS "serviceName"
+           q."pricedAmount", q."depositAmount", q."source", q."validUntil", q."contactName", q."contactPhone", q."contactEmail", s."name" AS "serviceName"
     FROM "quotes" q LEFT JOIN "services" s ON s."id" = q."serviceId"
     WHERE q."reference" = ${req.reference}
     FOR UPDATE OF q`;
@@ -315,13 +327,16 @@ async function prepareQuote(tx: Tx, req: PayRequest, ctx: StartPaymentContext, n
   const byAccount = Boolean(ctx.profileId && q.profileId === ctx.profileId);
   const byToken = Boolean(req.token && q.guestTokenHash && sameHash(hashGuestToken(req.token), q.guestTokenHash));
   if (!byAccount && !byToken) ensureOwner(!ctx.profileId && !req.token ? "LOGIN" : "DENIED");
-  if (q.status === "PAID") throw new PayError("ALREADY_PAID");
+  if (q.status === "PAID" || q.status === "CONFIRMED") throw new PayError("ALREADY_PAID");
   if (q.status !== "ACCEPTED") throw new PayError("NOT_PAYABLE", `devis au statut ${q.status}`);
   if (q.validUntil && q.validUntil <= now) throw new PayError("EXPIRED");
   if (!isPayableAmount(q.pricedAmount)) throw new PayError("NOT_PAYABLE", "prix du devis absent");
   if (!q.contactEmail) throw new PayError("NOT_PAYABLE", "email manquant");
-  // TODO(CLIENT) : acompte ([À COMPLÉTER]) — tant que la règle n'est pas fournie, le devis se paie en totalité.
-  const amount = q.pricedAmount;
+  // Acompte (devis instantané : 30 % du prix final, calculé et enregistré par le serveur) ; sinon prix total.
+  const deposit = q.depositAmount;
+  const amount = isPayableAmount(deposit) && deposit <= q.pricedAmount ? deposit : q.pricedAmount;
+  const isDeposit = amount !== q.pricedAmount;
+  const label = `${isDeposit ? "Acompte — devis" : "Devis"} ${q.reference}`;
 
   const existing = await tx.$queryRaw<LockedOrderLite[]>`
     SELECT "id", "status"::text AS "status", "totalAmount" FROM "orders" WHERE "quoteId" = ${q.id} FOR UPDATE`;
@@ -343,7 +358,7 @@ async function prepareQuote(tx: Tx, req: PayRequest, ctx: StartPaymentContext, n
         totalAmount: amount,
         currency: "XOF",
         expiresAt: q.validUntil,
-        items: { create: [{ label: q.serviceName ? `Devis ${q.reference} — ${q.serviceName}` : `Devis ${q.reference}`, quantity: 1, unitPrice: amount, lineTotal: amount }] },
+        items: { create: [{ label: q.serviceName ? `${label} — ${q.serviceName}` : label, quantity: 1, unitPrice: amount, lineTotal: amount }] },
       },
       select: { id: true },
     });
@@ -353,8 +368,9 @@ async function prepareQuote(tx: Tx, req: PayRequest, ctx: StartPaymentContext, n
     orderId,
     objectReference: q.reference,
     amount,
-    description: `Devis ${q.reference}${q.serviceName ? ` — ${q.serviceName}` : ""}`,
+    description: `${label}${q.serviceName ? ` — ${q.serviceName}` : ""}`,
     customer: { name: q.contactName, email: q.contactEmail, phone: q.contactPhone },
+    ...(q.source === "INSTANT" ? { returnPath: INSTANT_QUOTE_RETURN_PATH } : {}),
   };
 }
 
@@ -452,7 +468,7 @@ export async function startPayment(input: unknown, ctx: StartPaymentContext): Pr
       currency: "XOF",
       description: target.description,
       customer: target.customer,
-      returnUrl: `${ctx.siteUrl.replace(/\/+$/, "")}/paiement/confirmation?ref=${encodeURIComponent(paymentReference)}`,
+      returnUrl: `${ctx.siteUrl.replace(/\/+$/, "")}${target.returnPath ?? "/paiement/confirmation"}?ref=${encodeURIComponent(paymentReference)}`,
       expiresAt: sessionExpiresAt,
     });
     const raw: StoredRaw = { checkout: { sessionId: session.sessionId, url: session.checkoutUrl, expiresAt: sessionExpiresAt.toISOString(), mode: provider.mode } };
@@ -652,25 +668,30 @@ function loadPaymentContext(paymentId: string): Promise<PaymentContext | null> {
   });
 }
 
-/** Devis ACCEPTED → PAID et sa commande PAID, avec les notifications client + entreprise (idempotent). */
+/**
+ * Devis ACCEPTED → PAID (prix total) ou → CONFIRMED (devis instantané : acompte payé = réservation confirmée),
+ * et sa commande PAID, avec les notifications client + entreprise (idempotent).
+ */
 async function confirmQuotePaymentTx(tx: Tx, ctx: PaymentContext, now: Date): Promise<{ ok: true; notificationIds: string[] } | { ok: false }> {
   const quoteId = ctx.order.quoteId;
   if (!quoteId) return { ok: false };
-  const rows = await tx.$queryRaw<{ id: string; reference: string; status: string; profileId: string | null; contactName: string; contactEmail: string | null; serviceName: string | null }[]>`
-    SELECT q."id", q."reference", q."status"::text AS "status", q."profileId"::text AS "profileId", q."contactName", q."contactEmail", s."name" AS "serviceName"
+  const rows = await tx.$queryRaw<{ id: string; reference: string; status: string; profileId: string | null; contactName: string; contactEmail: string | null; serviceName: string | null; source: string }[]>`
+    SELECT q."id", q."reference", q."status"::text AS "status", q."profileId"::text AS "profileId", q."contactName", q."contactEmail", s."name" AS "serviceName", q."source"
     FROM "quotes" q LEFT JOIN "services" s ON s."id" = q."serviceId"
     WHERE q."id" = ${quoteId} FOR UPDATE OF q`;
   const q = rows[0];
   if (!q) return { ok: false };
   const order = await lockOrderById(tx, ctx.order.id);
   if (!order) return { ok: false };
-  if (q.status === "PAID") {
+  if (q.status === "PAID" || q.status === "CONFIRMED") {
     if (order.status !== "PAID") await tx.order.update({ where: { id: order.id }, data: { status: "PAID", paidAt: now } });
     return { ok: true, notificationIds: [] };
   }
-  if (!canTransition(q.status as "ACCEPTED", "PAID", "webhook")) return { ok: false };
-  await tx.quote.update({ where: { id: q.id }, data: { status: "PAID", paidAt: now } });
+  const target = q.source === "INSTANT" ? "CONFIRMED" : "PAID";
+  if (!canTransition(q.status as "ACCEPTED", target, "webhook")) return { ok: false };
+  await tx.quote.update({ where: { id: q.id }, data: { status: target, paidAt: now } });
   await tx.order.update({ where: { id: order.id }, data: { status: "PAID", paidAt: now } });
+  if (target === "CONFIRMED") return { ok: true, notificationIds: await notifyInstantConfirmedTx(tx, q.id, ctx) };
 
   const info = { quoteReference: q.reference, paymentReference: ctx.reference, contactName: q.contactName, serviceName: q.serviceName, amount: ctx.amount };
   const meta = { type: "quote", id: q.id, reference: q.reference, event: "paid" };
@@ -690,6 +711,43 @@ async function confirmQuotePaymentTx(tx: Tx, ctx: PaymentContext, now: Date): Pr
     ids.push(n.id);
   }
   return { ok: true, notificationIds: ids };
+}
+
+/** Emails « réservation confirmée » du devis instantané (client + entreprise), avec tout le détail. */
+async function notifyInstantConfirmedTx(tx: Tx, quoteId: string, ctx: PaymentContext): Promise<string[]> {
+  const row = await tx.quote.findUnique({
+    where: { id: quoteId },
+    select: {
+      id: true, reference: true, profileId: true, options: true, otherLocation: true, desiredDate: true, message: true,
+      contactName: true, contactPhone: true, contactEmail: true,
+      zones: { orderBy: { zone: { sortOrder: "asc" } }, select: { quartiers: true, zone: { select: { name: true } } } },
+    },
+  });
+  const details = row ? parseInstantDetails(row.options) : null;
+  if (!row || !details || !row.contactEmail) return [];
+  const info: InstantEmailInfo = {
+    reference: row.reference,
+    details,
+    zones: row.zones.map((z) => (z.quartiers.length ? `${z.zone.name} (${z.quartiers.join(", ")})` : z.zone.name)),
+    otherLocation: row.otherLocation,
+    desiredDate: row.desiredDate,
+    message: row.message || null,
+    contactName: row.contactName,
+    contactPhone: row.contactPhone,
+    contactEmail: row.contactEmail,
+  };
+  const meta = { type: "quote", id: row.id, reference: row.reference, event: "confirmed" };
+  const company = companyInstantConfirmedEmail(info, ctx.reference, ctx.amount);
+  const client = clientInstantConfirmedEmail(info, ctx.reference);
+  const c = await tx.notification.create({
+    data: { profileId: null, channel: "EMAIL", recipient: companyNotificationEmail(), subject: company.subject, body: company.body, meta: { ...meta, audience: "company" } },
+    select: { id: true },
+  });
+  const n = await tx.notification.create({
+    data: { profileId: row.profileId, channel: "EMAIL", recipient: row.contactEmail, subject: client.subject, body: client.body, meta: { ...meta, audience: "client" } },
+    select: { id: true },
+  });
+  return [c.id, n.id];
 }
 
 /**

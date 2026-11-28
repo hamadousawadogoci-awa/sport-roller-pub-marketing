@@ -8,9 +8,10 @@
 // - PAYMENT_API_KEY          : clé API secrète SasPay (sk_test_… en test, sk_live_… en réel) ;
 // - PAYMENT_WEBHOOK_SECRET   : secret de signature du webhook (tableau de bord SasPay → Développeur → Webhooks) ;
 // - PAYMENT_SESSION_MINUTES  : durée de validité d'une page de paiement (défaut 30, bornes 10 à 1440) ;
-// - PAYMENT_LINK_SECRET      : secret du site (≥ 32 caractères) qui signe les liens de paiement des clients sans compte.
+// - PAYMENT_LINK_SECRET      : secret du site (≥ 32 caractères) qui signe les liens de paiement des clients sans compte ;
+// - PAYMENT_FEE_MODE         : qui paie les frais SasPay — "DEDUCTED" (défaut : l'entreprise) ou "ADD_ON" (le client).
 import type { PaymentMode, PaymentProvider } from "./types";
-import { createSaspayProvider, SASPAY_PROVIDER_ID } from "./saspay";
+import { createSaspayProvider, SASPAY_PROVIDER_ID, type SaspayFeeMode } from "./saspay";
 
 type Env = Readonly<Record<string, string | undefined>>;
 
@@ -65,11 +66,17 @@ let cached: { key: string; provider: PaymentProvider } | null = null;
 export function getPaymentProvider(env: Env = process.env): PaymentProvider | null {
   const settings = paymentSettingsFromEnv(env);
   if (!settings.enabled) return null;
-  const key = `${settings.provider}|${settings.mode}|${settings.apiKey}|${settings.webhookSecret}`;
+  const feeMode = paymentFeeMode(env);
+  const key = `${settings.provider}|${settings.mode}|${settings.apiKey}|${settings.webhookSecret}|${feeMode}`;
   if (cached?.key !== key) {
-    cached = { key, provider: createSaspayProvider({ mode: settings.mode, apiKey: settings.apiKey, webhookSecret: settings.webhookSecret }) };
+    cached = { key, provider: createSaspayProvider({ mode: settings.mode, apiKey: settings.apiKey, webhookSecret: settings.webhookSecret, feeMode }) };
   }
   return cached.provider;
+}
+
+/** Qui paie les frais de l'agrégateur ; défaut DEDUCTED (frais à la charge de l'entreprise, décision du client 2026-11-28). */
+export function paymentFeeMode(env: Env = process.env): SaspayFeeMode {
+  return clean(env.PAYMENT_FEE_MODE).toUpperCase() === "ADD_ON" ? "ADD_ON" : "DEDUCTED";
 }
 
 /** Vrai si le paiement en ligne peut être proposé (agrégateur configuré). */

@@ -10,7 +10,7 @@ import { isQuoteExpired, showDecisionButtons, showQuotePayButton } from "@/lib/q
 import type { QuoteStatusValue } from "@/lib/quotes/status";
 
 type Props = {
-  quote: { reference: string; status: QuoteStatusValue; price: number | null; validUntil: Date | null };
+  quote: { reference: string; status: QuoteStatusValue; price: number | null; validUntil: Date | null; depositAmount?: number | null };
   /** Jeton du lien de suivi (visiteur sans compte) ; absent dans l'espace client (la session fait foi). */
   token?: string;
 };
@@ -29,7 +29,8 @@ export default function QuoteActions({ quote, token }: Props) {
   }
   if (showQuotePayButton(status, price, validUntil)) {
     return isOnlinePaymentEnabled() ? (
-      <PayButton kind="quote" reference={reference} token={token} amount={price} className="mt-4" />
+      // Devis instantané : seul l'acompte se paie en ligne (montant relu en base par le serveur).
+      <PayButton kind="quote" reference={reference} token={token} amount={quote.depositAmount ?? price} deposit={Boolean(quote.depositAmount)} className="mt-4" />
     ) : (
       <p className={note}>
         Vous avez accepté ce devis. Le paiement en ligne n&apos;est pas encore disponible : contactez-nous sur WhatsApp en

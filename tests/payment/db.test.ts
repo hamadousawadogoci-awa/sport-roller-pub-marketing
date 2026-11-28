@@ -12,6 +12,7 @@ config({ path: ".env.local", quiet: true });
 type Payments = typeof import("@/server/payments");
 type Orders = typeof import("@/server/orders");
 type Bookings = typeof import("@/server/bookings");
+type Instant = typeof import("@/server/instant-quotes");
 type Db = (typeof import("@/lib/db"))["db"];
 type Provider = import("@/lib/payment/types").PaymentProvider;
 
@@ -27,6 +28,7 @@ let db: Db;
 let P: Payments;
 let O: Orders;
 let B: Bookings;
+let I: Instant;
 let provider: Provider;
 let sign: (body: string, ts: string, secret: string) => string;
 let payToken: (kind: "order" | "booking", ref: string) => string;
@@ -41,7 +43,7 @@ const quoteIds: string[] = [];
 const authUserIds: string[] = [];
 
 /** « Serveur SasPay » simulé : sessions créées et transactions que le test fait évoluer. */
-const sessions = new Map<string, { amount: string; currency: string; metadata: Record<string, string> }>();
+const sessions = new Map<string, { amount: string; currency: string; metadata: Record<string, string>; fee?: string }>();
 const transactions = new Map<string, Record<string, unknown>>();
 let failNextCheckout = false;
 
@@ -55,7 +57,7 @@ async function fakeFetch(url: string, init: RequestInit = {}): Promise<Response>
     }
     const body = JSON.parse(String(init.body));
     const id = randomUUID();
-    sessions.set(id, { amount: body.amount, currency: body.currency, metadata: body.metadata });
+    sessions.set(id, { amount: body.amount, currency: body.currency, metadata: body.metadata, fee: body.fee_charge_mode });
     return json(201, { id, checkout_url: `https://sandbox-checkout.saspay.me/checkout/${id}`, status: "PENDING" });
   }
   if (init.method === "POST" && /^\/checkout-sessions\/[^/]+\/cancel\/$/.test(path)) return json(200, { status: "CANCELLED" });
@@ -193,6 +195,7 @@ describe("paiement en ligne en base", { skip: !enabled && "DATABASE_URL absent" 
     P = await import("@/server/payments");
     O = await import("@/server/orders");
     B = await import("@/server/bookings");
+    I = await import("@/server/instant-quotes");
     const saspay = await import("@/lib/payment/saspay");
     sign = saspay.signSaspayPayload;
     const tok = await import("@/lib/payment/pay-token");
@@ -201,7 +204,7 @@ describe("paiement en ligne en base", { skip: !enabled && "DATABASE_URL absent" 
     provider = saspay.createSaspayProvider({ mode: "test", apiKey: "sk_test_fake", webhookSecret: WEBHOOK_SECRET, fetchImpl: fakeFetch as unknown as typeof fetch });
     collectifId = (await db.courseType.findUniqueOrThrow({ where: { slug: "collectif" }, select: { id: true } })).id;
     year = (await import("@/lib/dates")).abidjanYear();
-    for (const prefix of ["CMD", "RS"]) {
+    for (const prefix of ["CMD", "RS", "DV"]) {
       counters[prefix] = (await db.referenceCounter.findUnique({ where: { prefix_year: { prefix, year } } }))?.value ?? null;
     }
     ready = true;
@@ -522,5 +525,90 @@ describe("paiement en ligne en base", { skip: !enabled && "DATABASE_URL absent" 
     // Transaction inconnue de SasPay → 503 (relivraison) ; sans notre référence → 404.
     transactions.set("tx-inconnue", { id: "tx-inconnue", status: "SUCCESS", requested_amount: "2000.00", currency: "XOF", metadata: {} });
     assert.equal((await webhook("transaction.success", "tx-inconnue")).status, 404);
+  });
+
+  test("devis instantané : prix recalculé, acompte 30 % seul payé (frais DEDUCTED), échec puis nouvel essai, confirmé UNE fois", async () => {
+    const tomorrow = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+    const email = `${TAG}-instant@example.com`;
+    const r = await I.submitInstantQuote(
+      {
+        prestation: "flyers",
+        flyers: 2_000,
+        formula: "FULL_DAY",
+        // Tentative de fraude : un montant envoyé par le navigateur est ignoré.
+        total: 1,
+        deposit: 1,
+        zones: [{ commune: "cocody", quartiers: ["Riviera"] }, { commune: "plateau" }],
+        message: "Lancement boutique",
+        name: "Client Instantané",
+        phone: nextPhone(),
+        email,
+        desiredDate: tomorrow,
+        website: "",
+        startedAt: Date.now() - 10_000,
+      },
+      { ip: null, profileId: null, siteUrl: SITE },
+    );
+    assert.ok(r.ok, JSON.stringify(r));
+    assert.ok(r.token, "jeton de paiement sans compte");
+    // 2 000 flyers, journée : 4 agents × 25 000 = 100 000 ; −25 % = 75 000 ; acompte 22 500.
+    assert.equal(r.details.agents, 4);
+    assert.equal(r.details.total, 75_000);
+    assert.equal(r.details.deposit, 22_500);
+    const q = await db.quote.findUniqueOrThrow({ where: { reference: r.reference }, include: { zones: true } });
+    quoteIds.push(q.id);
+    assert.equal(q.status, "ACCEPTED");
+    assert.equal(q.source, "INSTANT");
+    assert.equal(q.pricedAmount, 75_000);
+    assert.equal(q.depositAmount, 22_500);
+    assert.equal(q.zones.length, 2);
+    assert.equal(await db.notification.count({ where: { meta: { path: ["id"], equals: q.id } } }), 2, "emails entreprise + client");
+
+    // 1er essai : seul l'acompte est demandé à SasPay, frais à la charge de l'entreprise ; le paiement échoue.
+    const first = await pay({ kind: "quote", reference: r.reference, token: r.token });
+    assert.ok(first.ok, JSON.stringify(first));
+    assert.equal(first.amount, 22_500);
+    const s1 = [...sessions.values()].find((s) => s.metadata.payment_reference === first.paymentReference)!;
+    assert.equal(s1.amount, "22500.00");
+    assert.equal(s1.fee, "DEDUCTED");
+    const failedTx = saspayTransaction(first.paymentReference, { status: "FAILED" });
+    assert.equal((await webhook("transaction.failed", failedTx)).status, 200);
+    assert.equal((await db.quote.findUniqueOrThrow({ where: { id: q.id } })).status, "ACCEPTED", "demande toujours enregistrée");
+
+    // 2e essai : réussi → réservation CONFIRMED ; webhook rejoué = aucun nouvel effet.
+    const second = await pay({ kind: "quote", reference: r.reference, token: r.token });
+    assert.ok(second.ok, JSON.stringify(second));
+    assert.notEqual(second.paymentReference, first.paymentReference);
+    const okTx = saspayTransaction(second.paymentReference, { status: "SUCCESS" });
+    const done = await webhook("transaction.success", okTx);
+    assert.equal(done.status, 200);
+    assert.equal(done.notificationIds.length, 2, "confirmation client + entreprise");
+    const replay = await webhook("transaction.success", okTx);
+    assert.equal(replay.status, 200);
+    assert.equal(replay.notificationIds.length, 0, "webhook rejoué sans double effet");
+    const confirmed = await db.quote.findUniqueOrThrow({ where: { id: q.id }, include: { order: true } });
+    assert.equal(confirmed.status, "CONFIRMED");
+    assert.ok(confirmed.paidAt);
+    assert.equal(confirmed.order?.status, "PAID");
+    assert.equal(confirmed.order?.totalAmount, 22_500);
+    assert.equal(((await pay({ kind: "quote", reference: r.reference, token: r.token })) as { code: string }).code, "ALREADY_PAID");
+
+    // Page de confirmation : lue en base, sans données personnelles.
+    const view = await I.getInstantConfirmationView(second.paymentReference);
+    assert.ok(view?.confirmed);
+    assert.equal(view.reference, r.reference);
+    assert.ok(!JSON.stringify(view).includes(email));
+
+    // Caravane : prix indicatif, jamais payable en ligne.
+    const c = await I.submitInstantQuote(
+      { prestation: "caravane", days: 2, zones: [{ commune: "yopougon" }], name: "Client Caravane", phone: nextPhone(), email: `${TAG}-caravane@example.com`, desiredDate: tomorrow, website: "", startedAt: Date.now() - 10_000 },
+      { ip: null, profileId: null, siteUrl: SITE },
+    );
+    assert.ok(c.ok && !c.payable, JSON.stringify(c));
+    const cq = await db.quote.findUniqueOrThrow({ where: { reference: c.reference } });
+    quoteIds.push(cq.id);
+    assert.equal(cq.status, "REQUESTED");
+    assert.equal(cq.pricedAmount, null);
+    assert.equal(((await pay({ kind: "quote", reference: c.reference, token: c.token })) as { code: string }).code, "NOT_PAYABLE");
   });
 });

@@ -65,7 +65,7 @@ export type QuoteRequestContext = {
   siteUrl?: string;
 };
 
-const MESSAGES = {
+export const MESSAGES = {
   spam: "Votre demande n'a pas pu être envoyée. Patientez quelques secondes puis réessayez.",
   ipLimit: "Vous avez déjà envoyé plusieurs demandes. Réessayez dans quelques minutes, ou écrivez-nous sur WhatsApp.",
   phoneLimit: "Ce numéro a déjà envoyé plusieurs demandes aujourd'hui. Écrivez-nous sur WhatsApp pour compléter votre demande.",
@@ -74,7 +74,7 @@ const MESSAGES = {
   technical: "Un problème technique a empêché l'envoi. Réessayez dans un instant, ou écrivez-nous sur WhatsApp.",
 } as const;
 
-class RateLimitError extends Error {
+export class RateLimitError extends Error {
   constructor(readonly kind: "ipLimit" | "phoneLimit" | "emailLimit") {
     super(kind);
   }
@@ -106,6 +106,42 @@ function fieldErrors(issues: readonly { path: readonly PropertyKey[]; message: s
 
 export function formatQuoteReference(year: number, value: number): string {
   return `${QUOTE_REFERENCE_PREFIX}-${year}-${String(value).padStart(4, "0")}`;
+}
+
+type Tx = Parameters<Parameters<typeof db.$transaction>[0]>[0];
+
+/**
+ * Limites anti-abus (IP, téléphone, email), comptées DANS la transaction sous verrous courts : deux envois simultanés
+ * ne les contournent pas. Lève RateLimitError. Partagé par le formulaire libre et le devis instantané.
+ */
+export async function enforceQuoteLimitsTx(tx: Tx, p: { ipHash: string | null; phone: string; email: string; now: Date }): Promise<void> {
+  const { ipHash, phone, email, now } = p;
+  // Verrous courts par IP, téléphone et email (toujours dans cet ordre, pour éviter tout interblocage).
+  if (ipHash) await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`quote:ip:${ipHash}`}))`;
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`quote:phone:${phone}`}))`;
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`quote:email:${email}`}))`;
+
+  if (ipHash) {
+    const byIp = await tx.quote.count({ where: { ipHash, createdAt: { gte: new Date(now.getTime() - IP_LIMIT.windowMs) } } });
+    if (byIp >= IP_LIMIT.max) throw new RateLimitError("ipLimit");
+  }
+  const byPhone = await tx.quote.count({ where: { contactPhone: phone, createdAt: { gte: new Date(now.getTime() - PHONE_LIMIT.windowMs) } } });
+  if (byPhone >= PHONE_LIMIT.max) throw new RateLimitError("phoneLimit");
+  // contactEmail est enregistré en minuscules (schéma Zod + CHECK en base) : comparaison exacte suffisante.
+  const byEmail = await tx.quote.count({ where: { contactEmail: email, createdAt: { gte: new Date(now.getTime() - EMAIL_LIMIT.windowMs) } } });
+  if (byEmail >= EMAIL_LIMIT.max) throw new RateLimitError("emailLimit");
+}
+
+/** Référence lisible DV-AAAA-NNNN, incrément atomique (ligne du compteur verrouillée jusqu'à la fin de la transaction). */
+export async function nextQuoteReferenceTx(tx: Tx, year: number): Promise<string> {
+  const rows = await tx.$queryRaw<{ value: number }[]>`
+    INSERT INTO "reference_counters" ("prefix", "year", "value")
+    VALUES (${QUOTE_REFERENCE_PREFIX}, ${year}::int, 1)
+    ON CONFLICT ("prefix", "year") DO UPDATE SET "value" = "reference_counters"."value" + 1
+    RETURNING "value"`;
+  const value = Number(rows[0]?.value);
+  if (!Number.isInteger(value) || value < 1) throw new Error("Compteur de référence invalide");
+  return formatQuoteReference(year, value);
 }
 
 /**
@@ -157,37 +193,8 @@ export async function submitQuoteRequest(input: unknown, ctx: QuoteRequestContex
 
     const created = await db.$transaction(
       async (tx) => {
-        // Verrous courts par IP, téléphone et email (toujours dans cet ordre, pour éviter tout interblocage) :
-        // deux envois simultanés ne contournent pas les limites.
-        if (ipHash) await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`quote:ip:${ipHash}`}))`;
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`quote:phone:${data.phone}`}))`;
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`quote:email:${data.email}`}))`;
-
-        if (ipHash) {
-          const byIp = await tx.quote.count({
-            where: { ipHash, createdAt: { gte: new Date(now.getTime() - IP_LIMIT.windowMs) } },
-          });
-          if (byIp >= IP_LIMIT.max) throw new RateLimitError("ipLimit");
-        }
-        const byPhone = await tx.quote.count({
-          where: { contactPhone: data.phone, createdAt: { gte: new Date(now.getTime() - PHONE_LIMIT.windowMs) } },
-        });
-        if (byPhone >= PHONE_LIMIT.max) throw new RateLimitError("phoneLimit");
-        // contactEmail est enregistré en minuscules (schéma Zod + CHECK en base) : comparaison exacte suffisante.
-        const byEmail = await tx.quote.count({
-          where: { contactEmail: data.email, createdAt: { gte: new Date(now.getTime() - EMAIL_LIMIT.windowMs) } },
-        });
-        if (byEmail >= EMAIL_LIMIT.max) throw new RateLimitError("emailLimit");
-
-        // Référence lisible, incrément atomique (la ligne du compteur est verrouillée jusqu'à la fin de la transaction).
-        const rows = await tx.$queryRaw<{ value: number }[]>`
-          INSERT INTO "reference_counters" ("prefix", "year", "value")
-          VALUES (${QUOTE_REFERENCE_PREFIX}, ${year}::int, 1)
-          ON CONFLICT ("prefix", "year") DO UPDATE SET "value" = "reference_counters"."value" + 1
-          RETURNING "value"`;
-        const value = Number(rows[0]?.value);
-        if (!Number.isInteger(value) || value < 1) throw new Error("Compteur de référence invalide");
-        const reference = formatQuoteReference(year, value);
+        await enforceQuoteLimitsTx(tx, { ipHash, phone: data.phone, email: data.email, now });
+        const reference = await nextQuoteReferenceTx(tx, year);
 
         // Plafond global des accusés client. Compté APRÈS le verrou de la ligne du compteur de références :
         // les créations de devis de l'année passent donc une par une ici et le comptage est exact.

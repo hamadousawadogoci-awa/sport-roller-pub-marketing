@@ -14,10 +14,12 @@ type Props = {
   token?: string;
   /** Montant affiché sur le bouton (indicatif : le serveur recalcule toujours). */
   amount?: number;
+  /** Paiement d'un acompte (libellé « Payer l'acompte de … »). */
+  deposit?: boolean;
   className?: string;
 };
 
-export default function PayButton({ kind, reference, token, amount, className = "" }: Props) {
+export default function PayButton({ kind, reference, token, amount, deposit = false, className = "" }: Props) {
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -42,7 +44,7 @@ export default function PayButton({ kind, reference, token, amount, className = 
   return (
     <div className={`space-y-2 ${className}`}>
       <Button size="lg" onClick={onClick} disabled={pending} aria-busy={pending} className="w-full sm:w-auto">
-        {pending ? "Ouverture du paiement…" : amount ? `Payer ${formatFCFA(amount)}` : "Payer en ligne"}
+        {pending ? "Ouverture du paiement…" : amount ? `Payer ${deposit ? "l'acompte de " : ""}${formatFCFA(amount)}` : "Payer en ligne"}
       </Button>
       <p className="text-sm text-muted">Orange Money, MTN MoMo, Moov Money, Wave ou carte bancaire, sur la page sécurisée de notre partenaire de paiement.</p>
       {message ? (

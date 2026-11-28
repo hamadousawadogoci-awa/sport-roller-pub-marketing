@@ -12,7 +12,17 @@ test("libellés en français", () => {
     ACCEPTED: "Accepté",
     PAID: "Payé",
     REJECTED: "Refusé",
+    CONFIRMED: "Confirmé (acompte payé)",
+    CANCELLED: "Annulé",
   });
+});
+
+test("devis instantané : acompte → CONFIRMED par le webhook seulement ; annulation par l'entreprise", () => {
+  assert.ok(canTransition("ACCEPTED", "CONFIRMED", "webhook"));
+  assert.ok(!canTransition("ACCEPTED", "CONFIRMED", "admin"));
+  assert.ok(!canTransition("ACCEPTED", "CONFIRMED", "client"));
+  assert.ok(canTransition("CONFIRMED", "CANCELLED", "admin"));
+  assert.ok(!canTransition("CONFIRMED", "CANCELLED", "client"));
 });
 
 test("transitions autorisées", () => {

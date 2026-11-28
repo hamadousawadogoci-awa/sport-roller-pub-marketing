@@ -297,3 +297,33 @@ h3 {
     animation: none;
   }
 }
+
+/* Devis instantané (/pub/devis) : apparition douce des étapes et des prix (transform + opacity seulement). */
+@media (prefers-reduced-motion: no-preference) {
+  .devis-enter {
+    animation: devis-enter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .devis-pop {
+    animation: devis-pop 0.3s ease-out both;
+  }
+}
+@keyframes devis-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes devis-pop {
+  from {
+    opacity: 0.2;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

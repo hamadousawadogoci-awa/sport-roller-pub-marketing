@@ -6,7 +6,7 @@ import { buildQuoteSummaryLines, type QuoteSummaryInput, type SummaryLine } from
 import type { DurationUnitValue, QuantityUnit } from "@/lib/validation";
 
 /** Statuts à partir desquels l'entreprise a chiffré le devis (le refus n'en fait pas partie). */
-const pricedStatuses: readonly QuoteStatusValue[] = ["PRICED", "ACCEPTED", "PAID"];
+const pricedStatuses: readonly QuoteStatusValue[] = ["PRICED", "ACCEPTED", "PAID", "CONFIRMED"];
 
 /**
  * Montant à afficher, ou null. Le prix n'est montré que si le devis est chiffré (statut ≥ PRICED, hors refus)
@@ -19,7 +19,7 @@ export function visiblePrice(status: QuoteStatusValue, pricedAmount: number | nu
 
 /** Texte affiché à la place du prix (aucun délai inventé). */
 export function priceFallbackText(status: QuoteStatusValue): string {
-  return status === "REJECTED" ? "Pas de prix pour cette demande" : "Prix en cours d'étude";
+  return status === "REJECTED" || status === "CANCELLED" ? "Pas de prix pour cette demande" : "Prix en cours d'étude";
 }
 
 // ─── Pastille de statut : texte + couleur (jamais la couleur seule) ─────────
@@ -29,6 +29,8 @@ export const statusBadgeClasses: Record<QuoteStatusValue, { badge: string; dot: 
   ACCEPTED: { badge: "border-neon-soft/50 bg-neon-soft/10 text-neon-soft", dot: "bg-neon-soft" },
   PAID: { badge: "border-neon/60 bg-neon/15 text-neon", dot: "bg-neon" },
   REJECTED: { badge: "border-red-400/50 bg-red-400/10 text-red-300", dot: "bg-red-400" },
+  CONFIRMED: { badge: "border-neon/60 bg-neon/15 text-neon", dot: "bg-neon" },
+  CANCELLED: { badge: "border-red-400/50 bg-red-400/10 text-red-300", dot: "bg-red-400" },
 };
 
 // ─── Frise de suivi ─────────────────────────────────────────────────────────
@@ -50,6 +52,7 @@ export type TimelineInput = {
   paidAt?: Date | null;
   rejectedAt?: Date | null;
   rejectionReason?: string | null;
+  cancelledAt?: Date | null;
 };
 
 const mainSteps = ["REQUESTED", "PRICED", "ACCEPTED", "PAID"] as const;
@@ -62,6 +65,8 @@ export function buildTimeline(q: TimelineInput): TimelineStep[] {
     ACCEPTED: q.acceptedAt ?? null,
     PAID: q.paidAt ?? null,
     REJECTED: q.rejectedAt ?? null,
+    CONFIRMED: q.paidAt ?? null,
+    CANCELLED: q.cancelledAt ?? null,
   };
   const step = (key: QuoteStatusValue, state: TimelineState): TimelineStep => ({
     key,
@@ -79,6 +84,17 @@ export function buildTimeline(q: TimelineInput): TimelineStep[] {
     steps.push(rejected);
     return steps;
   }
+
+  if (q.status === "CANCELLED") {
+    const steps = [step("REQUESTED", "done")];
+    if (q.acceptedAt) steps.push(step("ACCEPTED", "done"));
+    if (q.paidAt) steps.push(step("CONFIRMED", "done"));
+    steps.push(step("CANCELLED", "rejected"));
+    return steps;
+  }
+
+  // Devis instantané : Demande reçue → Accepté (prix calculé) → Confirmé (acompte payé).
+  if (q.status === "CONFIRMED") return [step("REQUESTED", "done"), step("ACCEPTED", "done"), step("CONFIRMED", "done")];
 
   const index = mainSteps.indexOf(q.status);
   return mainSteps.map((key, i) => {

@@ -55,12 +55,20 @@ const REQUEST_TIMEOUT_MS = 10_000;
 /** Clé de nos métadonnées dans la session (recopiée dans la transaction). */
 export const SASPAY_METADATA_KEY = "payment_reference";
 
+export type SaspayFeeMode = "DEDUCTED" | "ADD_ON";
+
 export type SaspayConfig = {
   mode: PaymentMode;
   /** Clé API secrète (sk_test_… / sk_live_…). Jamais côté navigateur. */
   apiKey: string;
   /** Secret de signature des webhooks (affiché une seule fois dans le tableau de bord SasPay). */
   webhookSecret: string;
+  /**
+   * Qui paie les frais SasPay : DEDUCTED = l'entreprise (frais retirés du montant reversé, le client paie le prix exact),
+   * ADD_ON = le client. Pris en compte seulement si l'option « Autoriser le choix du mode de frais par l'API »
+   * est activée chez SasPay (Paramètres → Frais) ; sinon c'est le réglage du compte SasPay qui s'applique.
+   */
+  feeMode?: SaspayFeeMode;
   /** Pour les tests : remplace fetch. */
   fetchImpl?: typeof fetch;
 };
@@ -324,6 +332,7 @@ export function createSaspayProvider(config: SaspayConfig): PaymentProvider {
         return_url: request.returnUrl,
         expires_at: request.expiresAt.toISOString(),
         metadata: { [SASPAY_METADATA_KEY]: request.paymentReference, source: "site" },
+        fee_charge_mode: config.feeMode ?? "DEDUCTED",
       });
       const d = (data ?? {}) as Record<string, unknown>;
       if (!isSafeRemoteId(d.id) || !isSaspayCheckoutUrl(d.checkout_url)) {

@@ -1,62 +1,54 @@
-// Demande de devis libre — sans prix ni paiement (règle métier n°3).
-// `?service=<slug>` est lu côté client (FreeQuoteForm) : la page reste statique.
+// Devis instantané : le client chiffre sa campagne, réserve et paie l'acompte en moins de 2 minutes.
+// Page statique : tout le calcul affiché est indicatif, le serveur recalcule le prix à l'envoi (règle n° 2)
+// et la réservation n'est confirmée que par le webhook signé du paiement (règle n° 4).
+// Les projets hors tarif (autres prestations) gardent le formulaire sur mesure, sans paiement (règle n° 3).
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import FreeQuoteForm from "@/components/booking/FreeQuoteForm";
+import InstantQuote from "@/components/booking/InstantQuote";
 import Container from "@/components/layout/Container";
-import PageHero from "@/components/layout/PageHero";
-import Button from "@/components/ui/Button";
-import { entreprise, whatsappHref } from "@/content/contact";
+import { RevealTitle } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
-  title: "Demander un devis de publicité terrain à Abidjan",
+  title: "Devis flyers et réservation en ligne à Abidjan",
   description:
-    "Demandez un devis gratuit pour une campagne de flyers, de street marketing ou d'activation de marque à Abidjan et en Côte d'Ivoire. Sans paiement à ce stade.",
+    "Calculez tout de suite le prix de votre distribution de flyers à Abidjan : nombre d'agents, réduction jusqu'à 30 %, acompte payé en ligne par Mobile Money. Hôtesses et caravane publicitaire.",
   alternates: { canonical: "/pub/devis" },
 };
-
-const steps = [
-  { title: "Votre demande", text: "Vous décrivez votre projet : prestation, lieu, quantité, date souhaitée." },
-  { title: "Notre réponse", text: "Nous étudions votre demande et revenons vers vous avec un devis." },
-  { title: "Validation du prix", text: "Vous validez le prix proposé. Le paiement n'est possible qu'après cette validation." },
-] as const;
 
 export default function Page() {
   return (
     <main>
-      <PageHero
-        eyebrow="Devis"
-        title="Demandez votre devis"
-        lead="Chaque campagne est différente : le prix dépend de votre projet. Décrivez-le nous, nous étudions votre demande puis revenons vers vous avec un devis. Aucun paiement à ce stade."
-        actions={[]}
-      />
-      <Container as="section" className="py-12">
-        <ol aria-label="Comment ça se passe" className="mx-auto mb-10 grid max-w-4xl gap-4 sm:grid-cols-3">
-          {steps.map((s, i) => (
-            <li key={s.title} className="rounded-2xl border border-white/10 bg-surface p-5">
-              <span className="font-display text-3xl text-neon" aria-hidden="true">{i + 1}</span>
-              <h2 className="mt-1 text-xl text-text">
-                <span className="sr-only">Étape {i + 1} : </span>
-                {s.title}
-              </h2>
-              <p className="mt-2 text-sm text-muted">{s.text}</p>
-            </li>
-          ))}
-        </ol>
+      <Container as="section" className="max-w-3xl pb-16 pt-8 sm:pt-12">
+        <p className="text-sm font-semibold uppercase tracking-widest text-neon">Devis instantané</p>
+        <RevealTitle as="h1" hero className="mt-2 font-display text-5xl leading-none tracking-wide sm:text-7xl">
+          Votre prix en 10&nbsp;secondes
+        </RevealTitle>
+        <p className="mt-3 max-w-xl text-muted">
+          Indiquez votre quantité, choisissez votre formule, réservez votre créneau avec un acompte de 30&nbsp;%. Moins de 2&nbsp;minutes.
+        </p>
 
-        <div className="mx-auto max-w-2xl">
-          <Suspense fallback={<p className="text-muted">Chargement du formulaire…</p>}>
-            <FreeQuoteForm />
-          </Suspense>
-
-          <div className="mt-8 rounded-2xl border border-white/10 bg-surface p-5 text-center">
-            <p className="text-text">Vous préférez nous écrire directement ?</p>
-            <p className="mt-1 text-sm text-muted">WhatsApp reste possible au {entreprise.whatsapp.display}.</p>
-            <Button href={whatsappHref("Bonjour, je souhaite un devis.")} target="_blank" rel="noopener noreferrer" variant="outline" size="lg" className="mt-4">
-              Écrire sur WhatsApp
-            </Button>
-          </div>
+        <div className="mt-8">
+          <InstantQuote />
         </div>
+
+        <details className="group mt-8 rounded-2xl border border-white/10 bg-surface">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 font-semibold text-text marker:hidden">
+            <span>Un autre projet ? Demande sur mesure</span>
+            <span aria-hidden="true" className="text-2xl text-neon motion-safe:transition-transform group-open:rotate-45">
+              +
+            </span>
+          </summary>
+          <div className="px-2 pb-4 sm:px-4">
+            <p className="px-3 pb-4 text-sm text-muted">
+              Street marketing, activation de marque, sensibilisation, collecte de données… Décrivez votre projet : nous revenons vers vous avec un devis.
+              Aucun paiement à ce stade.
+            </p>
+            <Suspense fallback={<p className="px-3 text-muted">Chargement du formulaire…</p>}>
+              <FreeQuoteForm />
+            </Suspense>
+          </div>
+        </details>
       </Container>
     </main>
   );

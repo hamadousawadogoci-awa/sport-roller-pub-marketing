@@ -7,6 +7,7 @@ import { getCurrentProfile } from "@/lib/auth";
 import { formatPhoneCI } from "@/lib/format";
 import { deliverNotifications } from "./notifications";
 import { clientIpFromHeaders } from "@/lib/quotes/request-guards";
+import { submitInstantQuote, type InstantQuoteResult } from "./instant-quotes";
 import { submitQuoteRequest, type CreateQuoteResult, type QuotePrefill } from "./quote-requests";
 
 // Types utiles aux formulaires : `import type { CreateQuoteResult, QuotePrefill } from "@/server/quote-requests"`
@@ -42,6 +43,30 @@ export async function createQuoteRequest(input: unknown): Promise<CreateQuoteRes
     reference: result.reference,
     summary: result.summary,
     ...(result.trackingPath ? { trackingPath: result.trackingPath } : {}),
+  };
+}
+
+/**
+ * Devis instantané (/pub/devis) : enregistre la demande avec le prix RECALCULÉ par le serveur.
+ * Renvoie la référence, le détail chiffré et, sans compte, le jeton qui permet de payer l'acompte et de suivre la demande.
+ */
+export async function createInstantQuote(input: unknown): Promise<InstantQuoteResult> {
+  const [h, profile] = await Promise.all([headers(), currentProfileOrNull()]);
+  const result = await submitInstantQuote(input, {
+    ip: clientIpFromHeaders(h),
+    profileId: profile?.id ?? null,
+    siteUrl: process.env.NEXT_PUBLIC_SITE_URL || undefined,
+  });
+  if (!result.ok) return { ok: false, errors: result.errors, message: result.message };
+  const ids = result.notificationIds ?? [];
+  const overrides = result.emailOverrides;
+  after(() => deliverNotifications(ids, overrides));
+  return {
+    ok: true,
+    reference: result.reference,
+    details: result.details,
+    payable: result.payable,
+    ...(result.token ? { token: result.token, trackingPath: result.trackingPath } : {}),
   };
 }
 
