@@ -252,13 +252,8 @@ export default function ServicesCarousel({
                           href={`/pub/services/${service.slug}`}
                           draggable={false}
                           tabIndex={isActive ? 0 : -1}
+                          // Toute carte (de face ou de côté) ouvre directement sa fiche ; un clic qui suit un glissé est ignoré (carousel-motion.ts)
                           className={styles.link}
-                          onClick={(e) => {
-                            // Une carte de côté vient d'abord au premier plan ; la carte de face ouvre la fiche
-                            if (isActive || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-                            e.preventDefault();
-                            motionRef.current?.goTo(i);
-                          }}
                         >
                           <div
                             ref={(el) => {

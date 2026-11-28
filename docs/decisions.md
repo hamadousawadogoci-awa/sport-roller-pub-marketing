@@ -106,3 +106,4 @@ Noter ici chaque choix important (fournisseur de paiement, tarifs, hébergement�
 | 2026-11-28 | Apparitions — exclusions | Accueil ignoré (scènes déjà animées), blocs dans `[data-calm]` ou `[data-no-reveal]` ignorés ; `ServicesGrid` (carrousel) enveloppé dans `data-no-reveal` sur /pub et /pub/services | Pas de double animation |
 - 28/11/2026 — caravane 2 (schéma des dimensions) affichée en entier, avec légende, sur la fiche Parades (champ `galerie` de services.ts).
 - 28/11/2026 — Carrousel : points sur une ligne, boutons précédent/pause/suivant centrés dessous, pour ne jamais passer sous le bouton de contact flottant.
+- 28/11/2026 — Carrousel : un clic sur une carte de côté ouvre directement sa fiche (demande du client).
