@@ -89,7 +89,10 @@ export function buildTimeline(q: TimelineInput): TimelineStep[] {
     const steps = [step("REQUESTED", "done")];
     if (q.acceptedAt) steps.push(step("ACCEPTED", "done"));
     if (q.paidAt) steps.push(step("CONFIRMED", "done"));
-    steps.push(step("CANCELLED", "rejected"));
+    const cancelled = step("CANCELLED", "rejected");
+    const reason = q.rejectionReason?.trim();
+    if (reason) cancelled.reason = reason;
+    steps.push(cancelled);
     return steps;
   }
 

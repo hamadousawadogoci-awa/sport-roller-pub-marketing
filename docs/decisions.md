@@ -126,3 +126,4 @@ Noter ici chaque choix important (fournisseur de paiement, tarifs, hébergement�
 - 2026-11-28 — Limite de 100 000 flyers en ligne (au-delà : appel/WhatsApp) ; date souhaitée à partir de demain ; acompte payable jusqu'à la veille (validUntil = date souhaitée).
 - 2026-11-28 — Case « J'accepte d'être recontacté » supprimée du devis instantané (la réservation vaut accord, consentContact = true) ; formulaire sur mesure gardé en bas de /pub/devis (repliable) pour les autres prestations.
 - 2026-11-28 — Reprise du paiement : référence + jeton gardés dans le navigateur (localStorage), bandeau « Reprendre le paiement » ; aussi via le lien de suivi envoyé par email.
+- 2026-11-28 — Annulation admin : motif obligatoire stocké dans `rejectionReason` (pas de nouvelle colonne) ; acompte payé remboursé à la main chez SasPay ; le client est prévenu par email (« notre équipe vous contacte au sujet de votre acompte »).

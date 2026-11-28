@@ -24,7 +24,7 @@ export default function QuoteTimeline({ steps }: { steps: TimelineStep[] }) {
           </span>
           <div className="min-w-0">
             <p className={s.state === "todo" ? "text-muted" : "font-semibold"}>
-              {s.label} <span className="sr-only">— {stateText[s.state]}</span>
+              {s.label} <span className="sr-only">— {s.key === "CANCELLED" ? "Demande annulée" : stateText[s.state]}</span>
             </p>
             {s.date && s.state !== "todo" && <p className="text-sm text-muted">{formatDate(s.date, { weekday: undefined })}</p>}
             {s.reason && <p className="mt-1 break-words text-sm">Motif : {s.reason}</p>}

@@ -143,6 +143,11 @@ export const quoteRejectSchema = z.object({
   reason: text("Motif du refus", 5, 500),
 });
 
+export const quoteCancelSchema = z.object({
+  reference: z.string().regex(/^[A-Z]{2,4}-\d{4}-\d{4,}$/, "Référence invalide."),
+  reason: text("Motif de l'annulation", 5, 500),
+});
+
 export const quoteNoteSchema = z.object({
   reference: z.string().regex(/^[A-Z]{2,4}-\d{4}-\d{4,}$/, "Référence invalide."),
   adminNote: optionalText("Note interne", 1000),

@@ -611,4 +611,53 @@ describe("paiement en ligne en base", { skip: !enabled && "DATABASE_URL absent" 
     assert.equal(cq.pricedAmount, null);
     assert.equal(((await pay({ kind: "quote", reference: c.reference, token: c.token })) as { code: string }).code, "NOT_PAYABLE");
   });
+
+  test("annulation admin : demande en attente (paiement en cours annulé, paiement tardif signalé) et réservation confirmée (acompte à rembourser)", async () => {
+    const AQ = await import("@/server/admin/quotes");
+    const admin = { id: randomUUID(), role: "ADMIN" } as Parameters<typeof AQ.cancelQuote>[0];
+    const tomorrow = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+    const submit = async (n: number) => {
+      const r = await I.submitInstantQuote(
+        { prestation: "flyers", flyers: n, formula: "FULL_DAY", zones: [{ commune: "marcory" }], name: "Client Annulation", phone: nextPhone(), email: `${TAG}-annul-${n}@example.com`, desiredDate: tomorrow, website: "", startedAt: Date.now() - 10_000 },
+        { ip: null, profileId: null, siteUrl: SITE },
+      );
+      assert.ok(r.ok, JSON.stringify(r));
+      quoteIds.push((await db.quote.findUniqueOrThrow({ where: { reference: r.reference } })).id);
+      return r;
+    };
+
+    // 1. Demande en attente d'acompte, page de paiement ouverte → annulée.
+    const a = await submit(500);
+    const started = await pay({ kind: "quote", reference: a.reference, token: a.token });
+    assert.ok(started.ok);
+    assert.equal((await AQ.cancelQuote(admin, { reference: a.reference, reason: "x" })).ok, false, "motif trop court refusé");
+    const res = await AQ.cancelQuote(admin, { reference: a.reference, reason: "Client injoignable" });
+    assert.ok(res.ok, JSON.stringify(res));
+    const qa = await db.quote.findUniqueOrThrow({ where: { reference: a.reference }, include: { order: true } });
+    assert.equal(qa.status, "CANCELLED");
+    assert.ok(qa.cancelledAt);
+    assert.equal(qa.order?.status, "CANCELLED");
+    assert.equal((await paymentByRef(started.paymentReference)).status, "CANCELLED");
+    assert.equal(((await pay({ kind: "quote", reference: a.reference, token: a.token })) as { code: string }).code, "NOT_PAYABLE");
+    // Le client paie quand même sur l'ancienne page : jamais « confirmé », alerte pour remboursement.
+    const late = saspayTransaction(started.paymentReference, { status: "SUCCESS" });
+    assert.equal((await webhook("transaction.success", late)).status, 200);
+    assert.equal((await db.quote.findUniqueOrThrow({ where: { reference: a.reference } })).status, "CANCELLED");
+    assert.equal(reviewOf((await paymentByRef(started.paymentReference)).rawWebhook), "QUOTE_NOT_PAYABLE");
+    assert.equal((await AQ.cancelQuote(admin, { reference: a.reference, reason: "Deuxième annulation" })).ok, false, "déjà annulée");
+
+    // 2. Réservation confirmée (acompte payé) → annulée, commande reste payée (remboursement manuel).
+    const b = await submit(1_000);
+    const p = await pay({ kind: "quote", reference: b.reference, token: b.token });
+    assert.ok(p.ok);
+    await webhook("transaction.success", saspayTransaction(p.paymentReference, { status: "SUCCESS" }));
+    assert.equal((await db.quote.findUniqueOrThrow({ where: { reference: b.reference } })).status, "CONFIRMED");
+    const rb = await AQ.cancelQuote(admin, { reference: b.reference, reason: "Événement reporté par le client" });
+    assert.ok(rb.ok);
+    assert.ok(rb.ok && /rembourser/.test(rb.message));
+    const qb = await db.quote.findUniqueOrThrow({ where: { reference: b.reference }, include: { order: true } });
+    assert.equal(qb.status, "CANCELLED");
+    assert.equal(qb.rejectionReason, "Événement reporté par le client");
+    assert.equal(qb.order?.status, "PAID");
+  });
 });

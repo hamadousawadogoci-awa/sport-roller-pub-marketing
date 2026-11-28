@@ -3,7 +3,8 @@
 // Règle n° 4 : un devis ne devient JAMAIS PAID ici (webhook de paiement uniquement : canTransition l'interdit à l'admin).
 import { db } from "@/lib/db";
 import { entreprise } from "@/content/contact";
-import { quotePriceSchema, quoteRejectSchema, quoteNoteSchema } from "@/lib/admin/validation";
+import { quoteCancelSchema, quotePriceSchema, quoteRejectSchema, quoteNoteSchema } from "@/lib/admin/validation";
+import { formatFCFA } from "@/lib/format";
 import { zodFields } from "@/lib/admin/form";
 import { canTransition } from "@/lib/quotes/status";
 import { deliverNotifications } from "@/server/notifications";
@@ -98,6 +99,56 @@ export async function rejectQuote(admin: AdminActor, input: unknown, now: Date =
     "rejected",
   );
   return done("Devis refusé. Le client a été prévenu.");
+}
+
+/**
+ * Annulation par l'entreprise (REQUESTED, ACCEPTED ou CONFIRMED → CANCELLED), avec un motif envoyé au client.
+ * Dans UNE transaction : devis verrouillé, commande non payée annulée, paiements en attente annulés
+ * (un paiement confirmé plus tard par SasPay sera signalé à l'entreprise pour remboursement, jamais accepté).
+ * Un acompte déjà payé n'est PAS remboursé automatiquement : l'entreprise le fait chez SasPay.
+ */
+export async function cancelQuote(admin: AdminActor, input: unknown, now: Date = new Date()): Promise<AdminResult> {
+  assertAdmin(admin);
+  const parsed = quoteCancelSchema.safeParse(input);
+  if (!parsed.success) return fail("Corrigez les champs en rouge.", zodFields(parsed.error));
+  const { reference, reason } = parsed.data;
+
+  const r = await db.$transaction(async (tx) => {
+    const rows = await tx.$queryRaw<{ id: string; reference: string; status: string; profileId: string | null; contactEmail: string | null }[]>`
+      SELECT "id", "reference", "status"::text AS "status", "profileId"::text AS "profileId", "contactEmail"
+      FROM "quotes" WHERE "reference" = ${reference} FOR UPDATE`;
+    const quote = rows[0];
+    if (!quote) return { ok: false as const, message: "Devis introuvable." };
+    if (!canTransition(quote.status as "ACCEPTED", "CANCELLED", "admin")) return { ok: false as const, message: "Ce devis ne peut pas être annulé." };
+    await tx.quote.update({ where: { id: quote.id }, data: { status: "CANCELLED", cancelledAt: now, rejectionReason: reason } });
+
+    let paidDeposit = 0;
+    const order = await tx.order.findUnique({ where: { quoteId: quote.id }, select: { id: true, status: true } });
+    if (order) {
+      if (order.status === "PENDING_PAYMENT" || order.status === "EXPIRED") {
+        await tx.order.update({ where: { id: order.id }, data: { status: "CANCELLED", cancelledAt: now } });
+      }
+      await tx.payment.updateMany({ where: { orderId: order.id, status: "PENDING" }, data: { status: "CANCELLED" } });
+      const paid = await tx.payment.aggregate({ where: { orderId: order.id, status: "SUCCEEDED" }, _sum: { amount: true } });
+      paidDeposit = paid._sum.amount ?? 0;
+    }
+    return { ok: true as const, quote, paidDeposit };
+  });
+  if (!r.ok) return fail(r.message);
+
+  await notifyClient(
+    r.quote,
+    `Annulation de votre demande ${r.quote.reference}`,
+    `Bonjour,\n\nVotre demande ${r.quote.reference} a été annulée.\nMotif : ${reason}\n${
+      r.paidDeposit > 0 ? `\nNotre équipe vous contacte au sujet de votre acompte de ${formatFCFA(r.paidDeposit)}.\n` : ""
+    }\nPour toute question, répondez à cet email ou écrivez-nous sur WhatsApp au ${entreprise.whatsapp.display}.\n\n${entreprise.nom}`,
+    "cancelled",
+  );
+  return done(
+    r.paidDeposit > 0
+      ? `Demande annulée, client prévenu. Acompte de ${formatFCFA(r.paidDeposit)} à rembourser (à faire chez SasPay).`
+      : "Demande annulée. Le client a été prévenu.",
+  );
 }
 
 export async function setQuoteNote(admin: AdminActor, input: unknown): Promise<AdminResult> {

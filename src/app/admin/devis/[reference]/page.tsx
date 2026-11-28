@@ -1,4 +1,4 @@
-// Admin — détail d'un devis : brief, suivi, chiffrage (REQUESTED → PRICED), refus, note interne.
+// Admin — détail d'un devis : brief, suivi, chiffrage (REQUESTED → PRICED), refus, annulation, note interne.
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Panel } from "@/components/admin/AdminUi";
@@ -11,7 +11,8 @@ import { parseQuoteReferenceParam } from "@/lib/quotes/reference";
 import { adminWhatsappHref, buildBriefLines, buildTimeline } from "@/lib/quotes/tracking";
 import { getQuoteForAdmin } from "@/server/quotes-read";
 import { getQuoteAdminExtras } from "@/server/admin/quotes";
-import { priceQuoteAction, rejectQuoteAction, saveQuoteNoteAction } from "@/server/admin/quotes-actions";
+import { cancelQuoteAction, priceQuoteAction, rejectQuoteAction, saveQuoteNoteAction } from "@/server/admin/quotes-actions";
+import { nextStatuses } from "@/lib/quotes/status";
 import AdminForm from "@/components/admin/AdminForm";
 import { MoneyField, TextAreaField, TextField } from "@/components/ui/FormFields";
 import { formatFCFA } from "@/lib/format";
@@ -143,6 +144,29 @@ export default async function Page({ params }: { params: Promise<{ reference: st
 
       {q.status === "REJECTED" && extras?.rejectionReason && (
         <p className="mt-6 rounded-2xl border border-white/10 bg-surface p-5">Motif du refus : {extras.rejectionReason}</p>
+      )}
+
+      {nextStatuses(q.status).includes("CANCELLED") && (
+        <Panel title={q.status === "CONFIRMED" ? "Annuler la réservation" : "Annuler la demande"} id="annuler">
+          {q.status === "CONFIRMED" && extras?.depositAmount != null && (
+            <p className="mb-3 rounded-xl border border-amber-300/40 bg-amber-300/10 px-4 py-3 text-sm text-amber-200">
+              L&apos;acompte de {formatFCFA(extras.depositAmount)} a été payé : il n&apos;est pas remboursé automatiquement. Remboursez-le depuis votre compte SasPay.
+            </p>
+          )}
+          <AdminForm
+            action={cancelQuoteAction}
+            submitLabel="Annuler"
+            variant="outline"
+            confirmText={`Annuler ${q.reference} ? Le client sera prévenu par email. Cette action est définitive.`}
+          >
+            <input type="hidden" name="reference" value={q.reference} />
+            <TextAreaField name="reason" label="Motif (envoyé au client)" rows={3} required />
+          </AdminForm>
+        </Panel>
+      )}
+
+      {q.status === "CANCELLED" && extras?.rejectionReason && (
+        <p className="mt-6 rounded-2xl border border-white/10 bg-surface p-5">Motif de l&apos;annulation : {extras.rejectionReason}</p>
       )}
 
       <Panel title="Note interne" id="note">

@@ -63,6 +63,7 @@ describe("couche données : un client est refusé", { skip: !enabled }, () => {
       () => orders.updateOrderStatus(client, {}),
       () => quotes.priceQuote(client, {}),
       () => quotes.rejectQuote(client, {}),
+      () => quotes.cancelQuote(client, {}),
     ];
     for (const call of calls) await assert.rejects(call, /réservé à l'administration/);
   });
