@@ -659,5 +659,16 @@ describe("paiement en ligne en base", { skip: !enabled && "DATABASE_URL absent" 
     assert.equal(qb.status, "CANCELLED");
     assert.equal(qb.rejectionReason, "Événement reporté par le client");
     assert.equal(qb.order?.status, "PAID");
+
+    // Liste admin « Annulé » : les deux annulations, la plus récente d'abord, acompte encaissé visible.
+    const R = await import("@/server/quotes-read");
+    const list = await R.listQuotesForAdmin({ role: "ADMIN" }, { status: "CANCELLED", page: 1 });
+    const mine = list.items.filter((q) => [a.reference, b.reference].includes(q.reference));
+    assert.deepEqual(mine.map((q) => q.reference), [b.reference, a.reference]);
+    assert.equal(R.paidAmountOf(mine[0]!), b.details.deposit);
+    assert.equal(mine[0]!.rejectionReason, "Événement reporté par le client");
+    const summary = await R.cancelledQuotesSummary({ role: "ADMIN" });
+    assert.ok(summary.count >= 2 && summary.paidToRefund >= b.details.deposit + a.details.deposit);
+    await assert.rejects(() => R.cancelledQuotesSummary({ role: "CLIENT" }), /réservé à l'administration/);
   });
 });

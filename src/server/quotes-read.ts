@@ -47,6 +47,8 @@ const adminSelect = {
   contactPhone: true,
   contactEmail: true,
   company: true,
+  /** Paiements encaissés (acompte d'une réservation annulée = à rembourser). */
+  order: { select: { payments: { where: { status: "SUCCEEDED" }, select: { amount: true } } } },
 } satisfies Prisma.QuoteSelect;
 
 type ClientRow = Prisma.QuoteGetPayload<{ select: typeof clientSelect }>;
@@ -108,12 +110,32 @@ export async function listQuotesForAdmin(
   const page = Math.min(opts.page, pageCount);
   const rows = await db.quote.findMany({
     where,
-    orderBy: { createdAt: "desc" },
+    // Annulations : les plus récentes d'abord (date d'annulation), sinon date de la demande.
+    orderBy: opts.status === "CANCELLED" ? [{ cancelledAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }] : { createdAt: "desc" },
     skip: (page - 1) * ADMIN_PAGE_SIZE,
     take: ADMIN_PAGE_SIZE,
     select: adminSelect,
   });
   return { items: rows.map(withVisiblePrice), total, page, pageCount };
+}
+
+/** Montant encaissé en ligne pour un devis (0 si rien). */
+export function paidAmountOf(q: { order: { payments: { amount: number }[] } | null }): number {
+  return q.order?.payments.reduce((sum, p) => sum + p.amount, 0) ?? 0;
+}
+
+/** Résumé des annulations (ADMIN) : nombre et montant encaissé sur des demandes annulées (acomptes à rembourser). */
+export async function cancelledQuotesSummary(admin: { role: string }): Promise<{ count: number; paidToRefund: number; withPayment: number }> {
+  assertAdmin(admin);
+  const [count, paid] = await Promise.all([
+    db.quote.count({ where: { status: "CANCELLED" } }),
+    db.payment.groupBy({
+      by: ["orderId"],
+      where: { status: "SUCCEEDED", order: { quote: { status: "CANCELLED" } } },
+      _sum: { amount: true },
+    }),
+  ]);
+  return { count, paidToRefund: paid.reduce((s, p) => s + (p._sum.amount ?? 0), 0), withPayment: paid.length };
 }
 
 /** Détail d'un devis (ADMIN). */

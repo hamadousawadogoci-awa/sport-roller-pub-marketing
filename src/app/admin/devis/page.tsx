@@ -1,12 +1,13 @@
-// Admin — Devis : liste ; le chiffrage et le refus se font sur la fiche de chaque devis.
+// Admin — Devis : liste ; le chiffrage, le refus et l'annulation se font sur la fiche de chaque devis.
+// Filtre « Annulé » : liste des réservations et demandes annulées (date, motif, acompte encaissé à rembourser).
 import Link from "next/link";
 import QuotePrice from "@/components/quotes/QuotePrice";
 import QuoteStatusBadge from "@/components/quotes/QuoteStatusBadge";
 import { requireAdmin } from "@/lib/auth";
-import { formatDateTime, formatPhoneCI } from "@/lib/format";
+import { formatDateTime, formatFCFA, formatPhoneCI } from "@/lib/format";
 import { quoteStatusLabels, quoteStatuses } from "@/lib/quotes/status";
 import { adminWhatsappHref, buildBriefLines } from "@/lib/quotes/tracking";
-import { listQuotesForAdmin, parsePage, parseStatusFilter } from "@/server/quotes-read";
+import { cancelledQuotesSummary, listQuotesForAdmin, paidAmountOf, parsePage, parseStatusFilter } from "@/server/quotes-read";
 
 type SearchParams = Promise<{ statut?: string; page?: string }>;
 
@@ -16,7 +17,11 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
   const admin = await requireAdmin(); // contrôle du rôle côté serveur, dans la page elle-même
   const params = await searchParams;
   const status = parseStatusFilter(params.statut);
-  const { items, total, page, pageCount } = await listQuotesForAdmin(admin, { status, page: parsePage(params.page) });
+  const [{ items, total, page, pageCount }, cancelled] = await Promise.all([
+    listQuotesForAdmin(admin, { status, page: parsePage(params.page) }),
+    cancelledQuotesSummary(admin),
+  ]);
+  const showCancelled = status === "CANCELLED";
 
   const href = (p: number, s = status) => {
     const qs = new URLSearchParams();
@@ -28,8 +33,10 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
 
   return (
     <main>
-      <h1 className="font-display text-4xl tracking-wide">Devis</h1>
-      <p className="mt-1 text-sm text-muted">{total} devis · ouvrez un devis pour le chiffrer</p>
+      <h1 className="font-display text-4xl tracking-wide">{showCancelled ? "Réservations annulées" : "Devis"}</h1>
+      <p className="mt-1 text-sm text-muted">
+        {showCancelled ? `${total} demande${total > 1 ? "s" : ""} ou réservation${total > 1 ? "s" : ""} annulée${total > 1 ? "s" : ""}` : `${total} devis · ouvrez un devis pour le chiffrer`}
+      </p>
 
       <nav aria-label="Filtrer par statut" className="mt-4 flex flex-wrap gap-2">
         <Link
@@ -47,9 +54,17 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
             className={`${chip} ${status === s ? "border-neon bg-neon text-on-neon" : "border-white/20 hover:border-neon"}`}
           >
             {quoteStatusLabels[s]}
+            {s === "CANCELLED" && cancelled.count > 0 ? <span className="ml-1.5 tabular-nums opacity-80">({cancelled.count})</span> : null}
           </Link>
         ))}
       </nav>
+
+      {showCancelled && cancelled.paidToRefund > 0 && (
+        <p className="mt-4 rounded-2xl border border-amber-300/40 bg-amber-300/10 p-4 text-sm text-amber-200">
+          {formatFCFA(cancelled.paidToRefund)} encaissés en ligne sur {cancelled.withPayment} réservation{cancelled.withPayment > 1 ? "s" : ""} annulée
+          {cancelled.withPayment > 1 ? "s" : ""} : à rembourser depuis votre compte SasPay, si ce n&apos;est pas déjà fait.
+        </p>
+      )}
 
       {items.length === 0 ? (
         <p className="mt-6 rounded-2xl border border-white/10 bg-surface p-5 text-muted">Aucun devis pour ce filtre.</p>
@@ -67,6 +82,26 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
                   <QuoteStatusBadge status={q.status} />
                 </div>
                 <p className="mt-1 text-sm text-muted">{formatDateTime(q.createdAt)}</p>
+                {q.status === "CANCELLED" && (
+                  <dl className="mt-3 grid gap-x-6 gap-y-2 rounded-xl border border-red-400/30 bg-red-400/5 p-3 text-sm sm:grid-cols-2">
+                    <div>
+                      <dt className="text-muted">Annulée le</dt>
+                      <dd>{q.cancelledAt ? formatDateTime(q.cancelledAt) : "Date inconnue"}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted">Acompte encaissé</dt>
+                      <dd className={paidAmountOf(q) > 0 ? "font-semibold text-amber-200" : undefined}>
+                        {paidAmountOf(q) > 0 ? `${formatFCFA(paidAmountOf(q))} — à rembourser` : "Aucun"}
+                      </dd>
+                    </div>
+                    {q.rejectionReason && (
+                      <div className="sm:col-span-2">
+                        <dt className="text-muted">Motif</dt>
+                        <dd className="whitespace-pre-line break-words">{q.rejectionReason}</dd>
+                      </div>
+                    )}
+                  </dl>
+                )}
                 <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
                   <div>
                     <dt className="text-muted">Prestation</dt>
