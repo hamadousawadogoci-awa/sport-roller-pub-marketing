@@ -18,3 +18,7 @@ next-env.d.ts
 
 # Photos et vidéos originales : conservées sur l'ordinateur, jamais publiées
 /media-originaux/
+
+# Fichiers temporaires des éditeurs (peuvent contenir des secrets)
+*.sw?
+*~
