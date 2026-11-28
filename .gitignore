@@ -22,3 +22,6 @@ next-env.d.ts
 # Fichiers temporaires des éditeurs (peuvent contenir des secrets)
 *.sw?
 *~
+
+# Vidéos lourdes : conservées en local, jamais publiées via git
+/public/videos/
