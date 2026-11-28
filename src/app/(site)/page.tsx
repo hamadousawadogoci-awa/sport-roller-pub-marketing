@@ -5,6 +5,7 @@ import Container from "@/components/layout/Container";
 import { ImmersionProvider } from "@/components/layout/ImmersionProvider";
 import UniverseBar from "@/components/layout/UniverseBar";
 import UniverseSwitcher from "@/components/layout/UniverseSwitcher";
+import PresentationVideo from "@/components/sections/PresentationVideo";
 import SceneArrivee from "@/components/sections/accueil/SceneArrivee";
 import SceneDepart from "@/components/sections/accueil/SceneDepart";
 import SceneGlisse from "@/components/sections/accueil/SceneGlisse";
@@ -29,6 +30,8 @@ export default function Page() {
     <main>
       <ImmersionProvider>
         <SceneDepart />
+        {/* Vidéo de présentation (export de /motion) : chargée seulement au clic */}
+        <PresentationVideo />
         <SceneGlisse />
         <SceneServices />
         <SceneTournee />

@@ -8,11 +8,16 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import { gsap } from "@/lib/gsap";
 import { MOTION_DURATION } from "./motion-timeline";
 
-export function useMotionClock(videoRef: RefObject<HTMLVideoElement | null>, tlRef: RefObject<gsap.core.Timeline | null>) {
+export function useMotionClock(
+  videoRef: RefObject<HTMLVideoElement | null>,
+  tlRef: RefObject<gsap.core.Timeline | null>,
+  /** Export image par image : horloge interne seulement, déplacée par seek() */
+  manual = false,
+) {
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
   const [time, setTime] = useState(0);
-  const useFallback = useRef(false);
+  const useFallback = useRef(manual);
   const fallback = useRef({ t: 0, playing: false });
 
   const getTime = useCallback(

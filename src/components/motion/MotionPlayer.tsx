@@ -15,13 +15,20 @@ import { useMotionClock } from "./use-motion-clock";
 const HIDE_DELAY_MS = 2500;
 const SKIP_SECONDS = 5;
 
-export default function MotionPlayer({ record }: { record: boolean }) {
+declare global {
+  interface Window {
+    /** Mode ?render=1 : place la timeline à l'instant t (secondes) — utilisé par l'export vidéo. */
+    __motionRender?: (t: number) => void;
+  }
+}
+
+export default function MotionPlayer({ record, render = false }: { record: boolean; render?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
 
-  const clock = useMotionClock(videoRef, tlRef);
+  const clock = useMotionClock(videoRef, tlRef, render);
   const fullscreen = useFullscreen(rootRef);
   const [controlsVisible, setControlsVisible] = useState(true);
 
@@ -59,6 +66,16 @@ export default function MotionPlayer({ record }: { record: boolean }) {
     },
     { scope: stageRef },
   );
+
+  // Mode export : horloge interne à l'arrêt, le script d'export impose le temps de chaque image
+  const { seek } = clock;
+  useEffect(() => {
+    if (!render) return;
+    window.__motionRender = (t: number) => seek(t);
+    return () => {
+      delete window.__motionRender;
+    };
+  }, [render, seek]);
 
   // Lancement : en mode enregistrement, plein écran puis lecture depuis 0 (geste de l'utilisateur obligatoire)
   const start = useCallback(() => {
@@ -136,8 +153,8 @@ export default function MotionPlayer({ record }: { record: boolean }) {
       ref={rootRef}
       className={`fixed inset-0 overflow-hidden bg-black ${hideCursor ? "cursor-none" : ""}`}
     >
-      <MotionStage stageRef={stageRef} videoRef={videoRef} />
-      {!clock.started && <StartScreen record={record} onStart={start} />}
+      <MotionStage stageRef={stageRef} videoRef={videoRef} render={render} />
+      {!render && !clock.started && <StartScreen record={record} onStart={start} />}
       {!record && clock.started && (
         <MotionControls
           visible={showBar}

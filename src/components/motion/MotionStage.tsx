@@ -10,9 +10,14 @@ import RollerScene from "./scenes/RollerScene";
 import ServicesScene from "./scenes/ServicesScene";
 import ZonesScene from "./scenes/ZonesScene";
 
-type MotionStageProps = { stageRef: Ref<HTMLDivElement>; videoRef: Ref<HTMLVideoElement> };
+type MotionStageProps = {
+  stageRef: Ref<HTMLDivElement>;
+  videoRef: Ref<HTMLVideoElement>;
+  /** Export : colonne vidéo transparente et sans vidéo (la vraie vidéo y est incrustée par ffmpeg). */
+  render?: boolean;
+};
 
-function MotionStage({ stageRef, videoRef }: MotionStageProps) {
+function MotionStage({ stageRef, videoRef, render = false }: MotionStageProps) {
   return (
     <div
       ref={stageRef}
@@ -35,10 +40,10 @@ function MotionStage({ stageRef, videoRef }: MotionStageProps) {
       {/* Colonne vidéo réservée : liseré néon fin et lueur douce */}
       <div
         data-video-frame
-        className="absolute top-0 z-20 bg-black shadow-[0_0_0_2px_var(--color-neon-soft),0_0_60px_var(--glow-neon-soft)]"
+        className={`absolute top-0 z-20 shadow-[0_0_0_2px_var(--color-neon-soft),0_0_60px_var(--glow-neon-soft)] ${render ? "" : "bg-black"}`}
         style={{ left: VIDEO_COLUMN.x, width: VIDEO_COLUMN.width, height: STAGE_HEIGHT }}
       >
-        <video
+        {!render && <video
           ref={videoRef}
           src={MOTION_VIDEO.src}
           poster={MOTION_VIDEO.poster}
@@ -47,7 +52,7 @@ function MotionStage({ stageRef, videoRef }: MotionStageProps) {
           disablePictureInPicture
           aria-label="Présentation vidéo de Sport Roller Pub Marketing"
           className="size-full object-contain"
-        />
+        />}
       </div>
     </div>
   );

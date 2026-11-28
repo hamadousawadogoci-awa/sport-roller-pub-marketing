@@ -116,3 +116,6 @@ Noter ici chaque choix important (fournisseur de paiement, tarifs, hébergement�
 - 28/11/2026 — /motion : mode `?record=1` lu par `useSearchParams` sous `<Suspense>` ; écran noir « Cliquer pour lancer » (clic = plein écran + lecture depuis 0), aucune commande, curseur masqué, raccourcis clavier actifs. Mode normal : écran « Lecture », barre en bas auto-masquée après 2,5 s (visible tant que la vidéo est en pause).
 - 28/11/2026 — /motion : la scène Roller reprend les titres/textes de `cours.ts` (domicile, groupe, coaching individuel) et, pour la boutique, le texte de la page /boutique ; photos `/images/cours/enfant-roller-01..03` ; pictogramme « rollers » pour la boutique ; pas de prix affichés.
 - 28/11/2026 — /motion : zones en deux colonnes, une commune sur deux à gauche puis à droite dans l'ordre d'apparition (Bingerville, Anyama, Songon, Abobo, Adjamé, Attécoubé, puis ordre de `communes.ts`) ; bouton « Demander un devis » vers `/pub/devis`.
+
+- 2026-11-28 — Vidéo de présentation : export image par image de /motion?render=1 (Chromium + ffmpeg), vidéo client incrustée dans la colonne centrale ; master privé dans public/videos/, versions web 720p/1080p dans public/media/optimise/.
+- 2026-11-28 — Accueil : bloc « Découvrez-nous en vidéo » sous la scène 1, lecture au clic seulement (preload="none"), 720p mobile / 1080p ≥ 1024 px.
