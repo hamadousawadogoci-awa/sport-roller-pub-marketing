@@ -62,7 +62,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
       {showCancelled && cancelled.paidToRefund > 0 && (
         <p className="mt-4 rounded-2xl border border-amber-300/40 bg-amber-300/10 p-4 text-sm text-amber-200">
           {formatFCFA(cancelled.paidToRefund)} encaissés en ligne sur {cancelled.withPayment} réservation{cancelled.withPayment > 1 ? "s" : ""} annulée
-          {cancelled.withPayment > 1 ? "s" : ""} : à rembourser depuis votre compte SasPay, si ce n&apos;est pas déjà fait.
+          {cancelled.withPayment > 1 ? "s" : ""} : à rembourser en présentiel, si ce n&apos;est pas déjà fait.
         </p>
       )}
 

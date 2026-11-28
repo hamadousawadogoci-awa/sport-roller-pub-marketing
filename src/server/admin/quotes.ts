@@ -105,7 +105,7 @@ export async function rejectQuote(admin: AdminActor, input: unknown, now: Date =
  * Annulation par l'entreprise (REQUESTED, ACCEPTED ou CONFIRMED → CANCELLED), avec un motif envoyé au client.
  * Dans UNE transaction : devis verrouillé, commande non payée annulée, paiements en attente annulés
  * (un paiement confirmé plus tard par SasPay sera signalé à l'entreprise pour remboursement, jamais accepté).
- * Un acompte déjà payé n'est PAS remboursé automatiquement : l'entreprise le fait chez SasPay.
+ * Un acompte déjà payé n'est PAS remboursé automatiquement : l'entreprise rembourse le client en présentiel.
  */
 export async function cancelQuote(admin: AdminActor, input: unknown, now: Date = new Date()): Promise<AdminResult> {
   assertAdmin(admin);
@@ -146,7 +146,7 @@ export async function cancelQuote(admin: AdminActor, input: unknown, now: Date =
   );
   return done(
     r.paidDeposit > 0
-      ? `Demande annulée, client prévenu. Acompte de ${formatFCFA(r.paidDeposit)} à rembourser (à faire chez SasPay).`
+      ? `Demande annulée, client prévenu. Acompte de ${formatFCFA(r.paidDeposit)} à rembourser au client en présentiel.`
       : "Demande annulée. Le client a été prévenu.",
   );
 }

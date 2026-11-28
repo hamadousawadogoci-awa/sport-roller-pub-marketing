@@ -150,7 +150,7 @@ export default async function Page({ params }: { params: Promise<{ reference: st
         <Panel title={q.status === "CONFIRMED" ? "Annuler la réservation" : "Annuler la demande"} id="annuler">
           {q.status === "CONFIRMED" && extras?.depositAmount != null && (
             <p className="mb-3 rounded-xl border border-amber-300/40 bg-amber-300/10 px-4 py-3 text-sm text-amber-200">
-              L&apos;acompte de {formatFCFA(extras.depositAmount)} a été payé : il n&apos;est pas remboursé automatiquement. Remboursez-le depuis votre compte SasPay.
+              L&apos;acompte de {formatFCFA(extras.depositAmount)} a été payé : il n&apos;est pas remboursé automatiquement. Le remboursement se fait en présentiel avec le client.
             </p>
           )}
           <AdminForm

@@ -128,3 +128,4 @@ Noter ici chaque choix important (fournisseur de paiement, tarifs, hébergement�
 - 2026-11-28 — Reprise du paiement : référence + jeton gardés dans le navigateur (localStorage), bandeau « Reprendre le paiement » ; aussi via le lien de suivi envoyé par email.
 - 2026-11-28 — Annulation admin : motif obligatoire stocké dans `rejectionReason` (pas de nouvelle colonne) ; acompte payé remboursé à la main chez SasPay ; le client est prévenu par email (« notre équipe vous contacte au sujet de votre acompte »).
 - 2026-11-28 — /admin/devis?statut=CANCELLED = « Réservations annulées » : tri par date d'annulation, motif, acompte encaissé ; total encaissé sur annulations affiché « à rembourser si ce n'est pas déjà fait » (le site ne sait pas si le remboursement a été fait chez SasPay).
+- 2026-11-28 — Remboursements des acomptes faits en présentiel par l'entreprise (décision du client) : pas de suivi « remboursé » dans le site ; textes admin ajustés.
