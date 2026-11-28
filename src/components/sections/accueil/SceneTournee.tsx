@@ -3,7 +3,10 @@
 // sont décoratifs (aria-hidden). Sans JavaScript ou en mouvement réduit : tracé entièrement dessiné,
 // toutes les stations allumées, marqueur à l'arrivée, pas d'épinglage (variante `calm:`).
 // Conteneur de hauteur fixe + scène sticky : charger l'animation plus tard ne décale rien.
+// À chaque arrêt une carte photo sort de la station (décorative, aria-hidden) ; en composition fixe,
+// elle est remplacée par une grille des 13 communes.
 import Link from "next/link";
+import CartePhotoCommune from "./CartePhotoCommune";
 import TourneeAnimator from "./TourneeAnimator";
 import Button from "@/components/ui/Button";
 import { communeHref, communes } from "@/content/communes";
@@ -42,7 +45,7 @@ export default function SceneTournee() {
       {/* Seule la scène épinglée vit dans les 250/300 svh ; la liste de liens suit, en défilement normal */}
       <div
         data-anim="track"
-        className="h-[250svh] md:h-[300svh] short:h-auto calm:h-auto"
+        className="h-[550svh] md:h-[650svh] short:h-auto calm:h-auto"
       >
         <div
           data-anim="stage"
@@ -53,16 +56,16 @@ export default function SceneTournee() {
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_45%_at_50%_55%,var(--glow-neon-soft),transparent)]"
           />
 
-          <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col px-4 pt-[4.75rem] sm:px-6 md:flex-row md:gap-10 md:pb-6 md:pt-24 short:flex-col short:pt-10 calm:flex-col calm:pt-16">
-            <div className="md:w-5/12 md:flex-none md:self-center short:w-auto calm:w-auto">
+          <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col px-4 pb-[4.5rem] pt-[4.75rem] sm:px-6 md:grid md:grid-cols-[5fr_7fr] md:grid-rows-[auto_minmax(0,1fr)] md:gap-x-10 md:pb-6 md:pt-24 short:flex short:flex-col short:pb-0 short:pt-10 calm:flex calm:flex-col calm:pb-0 calm:pt-16">
+            <div className="md:col-start-1 md:row-start-1">
               <h2
                 id="titre-tournee"
-                className="text-[2.125rem] leading-none text-text sm:text-5xl md:text-6xl"
+                className="text-[1.75rem] leading-none text-text sm:text-5xl lg:text-6xl"
               >
                 Toute la ville,{" "}
                 <span className="text-neon">quartier par quartier</span>
               </h2>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-text md:mt-3 md:text-base">
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-text md:mt-3 md:text-base [@media(max-width:767px)_and_(max-height:759px)]:sr-only calm:not-sr-only">
                 Nos équipes en roller font la tournée des 13 communes
                 d&apos;Abidjan et de ses environs. Choisissez la vôtre dans la
                 liste ci-dessous.
@@ -95,7 +98,7 @@ export default function SceneTournee() {
               </div>
             </div>
             {/* Plan schématique */}
-            <div className="relative mt-2 min-h-0 flex-1 md:mt-0 short:h-[70svh] short:flex-none calm:flex-none">
+            <div className="relative mt-2 min-h-0 flex-1 md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 short:h-[70svh] short:flex-none calm:flex-none">
               <svg
                 viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
                 aria-hidden="true"
@@ -209,9 +212,33 @@ export default function SceneTournee() {
                 </g>
               </svg>
             </div>
+            {/* Cartes photo superposées. Téléphone : sous le plan, à gauche du bouton WhatsApp. */}
+            <div
+              data-anim="cards"
+              aria-hidden="true"
+              className="relative mr-[4.25rem] mt-2 h-28 shrink-0 md:col-start-1 md:row-start-2 md:mr-0 md:mt-4 md:h-[calc(clamp(6rem,24svh,15rem)+6rem)] md:max-w-md md:self-start short:hidden calm:hidden"
+            >
+              {stations.map(({ commune }) => (
+                <div key={commune.slug} data-anim="commune-card" className="invisible absolute inset-0 opacity-0">
+                  <CartePhotoCommune commune={commune} compact />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Composition fixe (mouvement réduit, écran bas, sans JavaScript) : grille des communes */}
+      <ul
+        aria-label="Nos communes en images"
+        className="relative z-10 mx-auto hidden w-full max-w-7xl grid-cols-2 gap-3 bg-asphalt px-4 pt-2 sm:grid-cols-3 sm:px-6 lg:grid-cols-5 short:grid calm:grid"
+      >
+        {stations.map(({ commune }) => (
+          <li key={commune.slug}>
+            <CartePhotoCommune commune={commune} />
+          </li>
+        ))}
+      </ul>
 
       {/* Liste réelle des communes : vrais liens, hors de la scène épinglée (toujours accessible et cliquable) */}
       <div className="relative z-10 mx-auto w-full max-w-7xl bg-asphalt px-4 pb-10 pt-6 sm:px-6 md:pb-14">

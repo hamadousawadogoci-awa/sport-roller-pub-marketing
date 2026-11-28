@@ -1,13 +1,16 @@
 // Logique d'animation de la scène 4 (chargée à la demande par TourneeAnimator, avec DrawSVG et MotionPath).
 //  - une seule timeline scrubée sur la progression du conteneur (la scène est sticky en CSS, pas d'épinglage JS) ;
-//  - le tracé néon se dessine (DrawSVG) pendant que le marqueur le parcourt (MotionPath), même durée, même courbe ;
-//  - chaque station s'allume quand le marqueur la dépasse : la fraction de passage est calculée en échantillonnant
-//    le tracé (getPointAtLength), puis l'opacité d'un cercle néon dupliqué est animée à cet instant ;
-//  - le bandeau « Prochain arrêt » change d'étape au même moment (opacité de lignes superposées).
+//  - une étape par commune : le tracé néon se dessine (DrawSVG) et le marqueur roule (MotionPath) jusqu'à la
+//    station, qui s'allume ; sa carte photo sort du point, puis laisse la place à la suivante ;
+//  - la position de chaque station sur le tracé est trouvée par échantillonnage (getPointAtLength) ;
+//  - le bandeau « Prochain arrêt » change au départ vers la station (opacité de lignes superposées).
 // Seule exception à « transform et opacity » : stroke-dashoffset (DrawSVG) sur ce seul tracé.
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 
 const SAMPLES = 400;
+/** Part de chaque étape passée à rouler (le reste : arrêt avec la carte). */
+const TRAVEL = 0.4;
+const START = 0.0005;
 
 /** Fraction (0 à 1) du tracé à laquelle passe chaque station, dans l'ordre (recherche toujours vers l'avant). */
 function stationFractions(route: SVGPathElement, stations: SVGCircleElement[]): number[] {
@@ -43,9 +46,13 @@ export function initTournee(section: HTMLElement): () => void {
   const markerPos = one<SVGGElement>("marker-pos");
   const stations = many<SVGCircleElement>("station");
   const banners = many<HTMLElement>("banner"); // une ligne par station, puis la ligne « Terminus »
+  const cardZone = one<HTMLElement>("cards");
+  const cards = many<HTMLElement>("commune-card");
   const firstBanner = banners[0];
   const terminus = banners[banners.length - 1];
-  if (!track || !route || !marker || !markerPos || stations.length === 0 || !firstBanner || !terminus) return () => {};
+  if (!track || !route || !marker || !markerPos || !cardZone || stations.length === 0 || !firstBanner || !terminus) {
+    return () => {};
+  }
 
   const mm = gsap.matchMedia();
   let cancelled = false;
@@ -62,7 +69,7 @@ export function initTournee(section: HTMLElement): () => void {
 
         const fractions = stationFractions(route, stations);
 
-        // État de départ : tracé vide, stations éteintes, marqueur au début du tracé, 1re ligne du bandeau
+        // État de départ : tracé vide, stations éteintes, marqueur au début du tracé
         const savedTransform = markerPos.getAttribute("transform");
         markerPos.removeAttribute("transform");
         restoreMarker = () => {
@@ -71,40 +78,90 @@ export function initTournee(section: HTMLElement): () => void {
         gsap.set(route, { drawSVG: "0% 0%" });
         gsap.set(stations, { opacity: 0, transformOrigin: "50% 50%" });
         gsap.set(banners, { opacity: 0 });
-        gsap.set(firstBanner, { opacity: 1 });
 
+        // Trajet complet (tracé + marqueur), en pause : la timeline principale ne pilote que sa progression
+        const travel = gsap
+          .timeline({ paused: true, defaults: { ease: "none", duration: 1 } })
+          .to(route, { drawSVG: "0% 100%" }, 0)
+          .to(
+            marker,
+            {
+              immediateRender: true,
+              motionPath: { path: route, align: route, alignOrigin: [0.5, 0.5], autoRotate: false },
+            },
+            0,
+          );
+
+        // Poser tracé et marqueur au départ : à exactement 0, le marqueur reviendrait à son origine (coin du plan)
+        travel.progress(START);
+
+        // Écart entre la station et le centre de la zone des cartes : point de départ de chaque carte
+        const offset = (station: Element, axis: "x" | "y") => {
+          const from = station.getBoundingClientRect();
+          const to = cardZone.getBoundingClientRect();
+          return axis === "x"
+            ? from.left + from.width / 2 - (to.left + to.width / 2)
+            : from.top + from.height / 2 - (to.top + to.height / 2);
+        };
+
+        // Une unité de temps par commune : trajet jusqu'à la station, puis arrêt avec la carte
         const tl = gsap.timeline({
           defaults: { ease: "none" },
-          scrollTrigger: { trigger: track, start: "top top", end: "bottom bottom", scrub: 1, invalidateOnRefresh: true },
+          scrollTrigger: { trigger: track, start: "top top", end: "bottom bottom", scrub: 0.5, invalidateOnRefresh: true },
         });
-        tl.to(route, { drawSVG: "0% 100%", duration: 1 }, 0).to(
-          marker,
-          {
-            duration: 1,
-            immediateRender: true,
-            motionPath: { path: route, align: route, alignOrigin: [0.5, 0.5], autoRotate: false },
-          },
-          0,
-        );
+        tl.set(firstBanner, { opacity: 1 }, 0);
 
-        // Stations et bandeau : à chaque passage, la station s'allume et la ligne suivante prend la place
-        fractions.forEach((fraction, index) => {
-          const station = stations[index];
-          if (!station) return;
+        stations.forEach((station, index) => {
+          const card = cards[index];
+          const banner = banners[index];
+          const fraction = fractions[index] ?? 1;
+          const departure = index - TRAVEL;
+
+          if (index > 0) {
+            tl.fromTo(
+              travel,
+              { progress: Math.max(START, fractions[index - 1] ?? 0) },
+              { progress: fraction, duration: TRAVEL, ease: "power1.inOut", immediateRender: false },
+              departure,
+            );
+            // « Prochain arrêt » change au départ vers la station
+            const previous = banners[index - 1];
+            if (previous) tl.set(previous, { opacity: 0 }, departure);
+            if (banner) tl.set(banner, { opacity: 1 }, departure);
+          }
+
           tl.fromTo(
             station,
             { opacity: 0, scale: 0.6 },
-            { opacity: 1, scale: 1, duration: 0.03, ease: "back.out(2)" },
-            Math.max(0, fraction - 0.01),
+            { opacity: 1, scale: 1, duration: 0.15, ease: "back.out(2)" },
+            index,
           );
-          // Ligne « Prochain arrêt : X » visible entre le passage précédent et celui-ci
-          const banner = banners[index];
-          const previous = fractions[index - 1];
-          if (banner && previous !== undefined) tl.set(banner, { opacity: 1 }, previous);
-          if (banner) tl.set(banner, { opacity: 0 }, fraction);
+
+          if (!card) return;
+          // La carte sort de la station : zoom + glissement
+          tl.fromTo(
+            card,
+            { x: () => offset(station, "x"), y: () => offset(station, "y"), scale: 0.08, autoAlpha: 0 },
+            { x: 0, y: 0, scale: 1, autoAlpha: 1, duration: 0.35, ease: "power2.out" },
+            index,
+          );
+          // Elle s'efface juste avant l'arrivée de la suivante (la dernière reste)
+          if (index < stations.length - 1) {
+            // fromTo : état de départ explicite, pour un retour en arrière fidèle même après un recalcul
+            tl.fromTo(
+              card,
+              { autoAlpha: 1, y: 0 },
+              { autoAlpha: 0, y: -16, duration: 0.15, immediateRender: false },
+              index + 0.85,
+            );
+          }
         });
-        // Arrivée : « Terminus : toute la ville »
-        tl.set(terminus, { opacity: 1 }, fractions[fractions.length - 1] ?? 1);
+
+        // Arrivée : « Terminus : toute la ville », puis la section se libère
+        const lastBanner = banners[stations.length - 1];
+        if (lastBanner) tl.set(lastBanner, { opacity: 0 }, stations.length - TRAVEL);
+        tl.set(terminus, { opacity: 1 }, stations.length - TRAVEL);
+        tl.set({}, {}, stations.length);
 
         // will-change seulement tant que la scène est à l'écran
         const visibility = ScrollTrigger.create({
