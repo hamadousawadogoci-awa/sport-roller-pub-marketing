@@ -83,3 +83,4 @@ Noter ici chaque choix important (fournisseur de paiement, tarifs, hébergement�
 | 2026-11-27 | Build sans base | Client Prisma créé au premier usage (src/lib/db.ts), et non au chargement du fichier | Le build Netlify échouait sur /api/webhooks/paiement |
 | 2026-11-28 | Mise en ligne de test | Protection « connexion Netlify » retirée : https://sport-roller-pub-marketing.netlify.app est public (paiement désactivé) | Demande du client ; SasPay doit pouvoir joindre le webhook |
 | 2026-11-28 | Paiement réel | PAYMENT_MODE=live sur Netlify seulement (choix du client, sans essai en bac à sable) ; en local le paiement reste désactivé (mode test absent + clé sk_live_ refusée) ; secrets enregistrés « secret » chez Netlify | Essai réel au plus petit montant avant ouverture ; désactivation immédiate si problème |
+| 2026-11-28 | Produit d essai | « Gourde » 500 FCFA, stock 1, icône SVG `public/media/boutique/gourde.svg` | Essai du paiement réel demandé par le client |
