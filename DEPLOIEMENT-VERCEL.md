@@ -1,5 +1,8 @@
 # Mettre le site sur Vercel
 
+> Le projet est maintenant importé dans Vercel : suivre **`VERIFICATION-VERCEL.md`**, qui fait foi
+> (variables, test de paiement, DNS). Ce fichier-ci reste le guide d'une première installation.
+
 Préparé le 1er décembre 2026. Netlify continue de fonctionner : rien n'a été retiré.
 
 ## À savoir avant de commencer
@@ -114,7 +117,7 @@ Chemin (inchangé) : `/api/webhooks/paiement`
 | Moment | URL à déclarer chez SasPay |
 |---|---|
 | Aujourd'hui (Netlify) | à vérifier dans SasPay → Développeur → Webhooks (normalement `https://sport-roller-pub-marketing.netlify.app/api/webhooks/paiement`) |
-| Pendant l'essai Vercel | **ne rien changer** |
+| Pendant l'essai Vercel | voir `VERIFICATION-VERCEL.md` §2 |
 | Après la bascule du domaine | `https://sportrollerpub.com/api/webhooks/paiement` |
 
 Utiliser exactement cette adresse, **sans `www`** : un webhook ne suit pas les redirections.

@@ -84,3 +84,4 @@ Cocher chaque étape une fois validée.
 | 2026-11-28 | Admin devis — liste des annulations | Filtre « Annulé (n) » de /admin/devis : titre « Réservations annulées », tri par date d'annulation, date + motif + acompte encaissé par fiche, bandeau du total à rembourser. Test réel en base OK. |
 | 2026-11-28 | Accueil — visite guidée de la carte | Cartes photo à chaque arrêt, grille en mouvement réduit, 13 photos à fournir dans public/images/villes/. |
 | 2026-12-01 | Vercel — préparation (branche `preparation-vercel`) | `vercel.json` + `DEPLOIEMENT-VERCEL.md` ; tsc, lint, build OK. Rien poussé, DNS inchangé. À faire par le client : offre Pro, import, variables, essai, puis domaine (aujourd’hui sur la page d’attente LWS). |
+| 2026-12-01 | Vercel — vérification | Site en ligne mais variables absentes (500 sur boutique, comptes, paiement). Rien poussé. À faire par le client : variables, redéploiement, test de paiement, puis DNS. |
