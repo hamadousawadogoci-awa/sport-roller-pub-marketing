@@ -46,3 +46,8 @@ next-env.d.ts
 *.MOV
 *.avi
 *.mkv
+
+# Références d'inspiration (contenus tiers) : locales uniquement
+/docs/references/
+# Captures produites par le MCP Playwright
+/.playwright-mcp/
