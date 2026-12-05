@@ -153,3 +153,4 @@ Noter ici chaque choix important (fournisseur de paiement, tarifs, hébergement�
 - 2026-12-05 : commande contenant un article « à partir de » = enregistrée sans paiement en ligne ni expiration, prix final confirmé par l'équipe (validé par le client).
 - 2026-12-05 : article 3 à 20 000 FCFA (dernier message du client, remplace 15 000) ; articles 3 et 6 masqués avec nom provisoire.
 - 2026-12-05 : icônes en composant SVG (`ShopIcon.tsx`), choisies par le slug ; une photo saisie dans l'admin les remplace.
+- 2026-12-05 : boutique, bandeau de particules (roller, casque, skateboard, trottinette) en canvas 2D sous le titre (`ShopParticles.tsx`) ; animé au niveau « full » seulement, roller fixe sinon, bouton pause.

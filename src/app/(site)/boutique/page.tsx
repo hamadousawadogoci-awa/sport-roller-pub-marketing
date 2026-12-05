@@ -4,6 +4,7 @@ import Link from "next/link";
 import Container from "@/components/layout/Container";
 import PageHero from "@/components/layout/PageHero";
 import ProductCard from "@/components/shop/ProductCard";
+import ShopParticles from "@/components/shop/ShopParticles";
 import { whatsappHref } from "@/content/contact";
 import { listCategories, listProducts } from "@/server/products";
 
@@ -31,6 +32,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         lead="Rollers, protections, packs, skateboards, trottinettes et accessoires. Retrait à Cocody ou livraison."
         actions={[]}
       />
+      <ShopParticles />
       <Container as="section" className="py-10">
         {categories.length > 1 ? (
           <nav aria-label="Catégories" className="mb-6 flex flex-wrap gap-2">
