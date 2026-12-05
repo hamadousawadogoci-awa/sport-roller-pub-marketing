@@ -20,7 +20,7 @@ export default async function Page() {
   const articles = await getPublishedArticles();
 
   return (
-    <main>
+    <main data-theme="light">
       <PageHero eyebrow="Actualités" title="Les actualités roller" actions={[]} />
       <Container as="section" className="py-12">
         {articles.length === 0 ? (

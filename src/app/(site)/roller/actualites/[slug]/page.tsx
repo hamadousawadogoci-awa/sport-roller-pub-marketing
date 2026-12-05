@@ -37,7 +37,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
 
   if (article === "unavailable") {
     return (
-      <main>
+      <main data-theme="light">
         <PageHero eyebrow="Actualités" title="Article momentanément indisponible" actions={[]} />
         <Container as="section" className="py-12">
           <p className="mb-6 text-muted">Veuillez réessayer dans quelques instants.</p>
@@ -48,7 +48,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   }
 
   return (
-    <main>
+    <main data-theme="light">
       <PageHero eyebrow="Actualités" title={article.title} actions={[]} />
       <Container as="section" className="py-10">
         <article className="mx-auto max-w-2xl break-words">

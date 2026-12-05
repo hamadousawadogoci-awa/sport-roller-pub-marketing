@@ -66,6 +66,7 @@ export default function HeroMotion() {
       document.removeEventListener("visibilitychange", sync);
       window.clearInterval(timer);
       flyers.destroy();
+      document.documentElement.removeAttribute("data-motion-paused");
       delete section.dataset.heroMotion;
       show(0);
       syncRef.current = null;
@@ -76,6 +77,8 @@ export default function HeroMotion() {
   const toggle = () => {
     pausedRef.current = !pausedRef.current;
     setPaused(pausedRef.current);
+    // La pause vaut aussi pour le fond du site
+    document.documentElement.toggleAttribute("data-motion-paused", pausedRef.current);
     syncRef.current?.();
   };
 

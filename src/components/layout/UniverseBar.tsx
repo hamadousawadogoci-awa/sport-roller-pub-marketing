@@ -78,7 +78,7 @@ export default function UniverseBar() {
       {/* Mobile */}
       <nav
         aria-label="Choisir un univers"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-asphalt-edge bg-bg/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+        className="ink-dark fixed inset-x-0 bottom-0 z-30 border-t border-asphalt-edge bg-bg/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
         <div className="relative h-0.5 bg-asphalt-edge">
           <span ref={lineRef} className="absolute inset-0 origin-left scale-x-0 bg-neon" />
@@ -100,7 +100,7 @@ export default function UniverseBar() {
       {/* Ordinateur */}
       <nav
         aria-label="Progression de la course"
-        className="fixed right-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-end gap-3 md:flex"
+        className="ink-dark fixed right-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-end gap-3 md:flex"
       >
         <Link
           href="/pub"

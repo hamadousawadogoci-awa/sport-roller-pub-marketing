@@ -41,7 +41,7 @@ export default function PisteAnimator({ children }: { children: React.ReactNode 
       id="piste"
       aria-labelledby="titre-piste"
       data-calm={isStatic ? "" : undefined}
-      className="relative overflow-x-clip bg-asphalt"
+      className="ink-dark relative overflow-x-clip bg-asphalt"
     >
       {children}
     </section>

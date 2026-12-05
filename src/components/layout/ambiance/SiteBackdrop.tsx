@@ -1,4 +1,5 @@
-// Fond dessiné au trait du hero (patineurs, skateur, lignes de vitesse, flyers) : décor pur, composant serveur.
+// Fond unique de tout le site, dessiné au trait (patineurs, skateur, lignes de vitesse, flyers) : décor pur,
+// composant serveur monté une seule fois dans le layout racine (il ne redémarre pas entre les pages).
 // Chaque figure est un calque HTML : seul son `transform` / `opacity` est animé (hero.css), sans repeindre le SVG.
 function Figure({ name, children }: { name: string; children: React.ReactNode }) {
   return (
@@ -10,9 +11,9 @@ function Figure({ name, children }: { name: string; children: React.ReactNode })
   );
 }
 
-export default function HeroBackdrop() {
+export default function SiteBackdrop() {
   return (
-    <div aria-hidden="true" data-anim="hero-backdrop" className="hero-backdrop">
+    <div aria-hidden="true" className="site-backdrop">
       {/* Trajectoires au sol */}
       <svg className="hero-curves" viewBox="0 0 800 400" preserveAspectRatio="none" focusable="false">
         <path d="M-20 340C140 340 190 250 330 262S560 372 820 250" />

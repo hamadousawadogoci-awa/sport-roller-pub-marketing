@@ -23,7 +23,7 @@ export function ToComplete({ label }: { label?: string }) {
 
 export default function LegalDocument({ title, intro, articles }: LegalDocumentProps) {
   return (
-    <Container as="main" className="pb-16">
+    <Container theme="light" as="main" className="pb-16">
       <p
         role="note"
         className="mb-6 rounded-lg border border-muted bg-surface px-4 py-3 text-sm text-text"

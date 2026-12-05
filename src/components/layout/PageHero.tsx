@@ -22,7 +22,7 @@ export default function PageHero({ eyebrow, title, lead, actions, whatsappMessag
   ];
 
   return (
-    <header className="border-b border-white/10 bg-gradient-to-b from-surface to-bg">
+    <header className="border-b border-white/10 bg-gradient-to-b from-surface/70 to-transparent">
       <Container flush className="py-14 sm:py-20">
         {eyebrow && <p className="reveal-anim-rise mb-3 text-sm font-semibold uppercase tracking-widest text-neon">{eyebrow}</p>}
         <RevealTitle as="h1" hero className="max-w-3xl text-5xl text-text sm:text-7xl">{title}</RevealTitle>

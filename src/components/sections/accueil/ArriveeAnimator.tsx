@@ -35,7 +35,7 @@ export default function ArriveeAnimator({ children }: { children: React.ReactNod
   }, [isStatic]);
 
   return (
-    <section ref={sectionRef} id="arrivee" aria-labelledby="titre-arrivee" className="relative overflow-x-clip bg-asphalt">
+    <section ref={sectionRef} id="arrivee" aria-labelledby="titre-arrivee" className="ink-dark relative overflow-x-clip bg-asphalt">
       {children}
     </section>
   );

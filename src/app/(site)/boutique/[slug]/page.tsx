@@ -30,7 +30,7 @@ export default async function Page({ params }: Props) {
   if (!p) notFound();
 
   return (
-    <Container as="main" className="py-8">
+    <Container theme="light" as="main" className="py-8">
       <JsonLd
         data={{
           "@context": "https://schema.org",

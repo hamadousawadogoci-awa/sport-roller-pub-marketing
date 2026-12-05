@@ -43,7 +43,8 @@ export default function ScoreAnimator({
       ref={sectionRef}
       id="score"
       aria-labelledby="titre-score"
-      className="relative overflow-x-clip bg-asphalt"
+      data-theme="mint"
+      className="relative overflow-x-clip"
     >
       {children}
     </section>

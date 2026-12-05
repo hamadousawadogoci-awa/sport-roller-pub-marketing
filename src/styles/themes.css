@@ -1,0 +1,106 @@
+/* Thèmes du fond et du contenu. La page ou la section déclare data-theme="neon | light | mint" ;
+   ThemeDriver pose html[data-active-theme] et les variables de la charte glissent en 600 ms.
+   .ink-dark : bloc à fond sombre (en-tête, pied de page, scènes sur asphalte) qui garde la palette néon. */
+@property --color-bg { syntax: "<color>"; inherits: true; initial-value: #050505; }
+@property --color-surface { syntax: "<color>"; inherits: true; initial-value: #111111; }
+@property --color-text { syntax: "<color>"; inherits: true; initial-value: #f5f5f5; }
+@property --color-muted { syntax: "<color>"; inherits: true; initial-value: #9ca3af; }
+@property --color-neon { syntax: "<color>"; inherits: true; initial-value: #39ff14; }
+@property --color-neon-soft { syntax: "<color>"; inherits: true; initial-value: #00e676; }
+@property --color-on-neon { syntax: "<color>"; inherits: true; initial-value: #050505; }
+@property --color-white { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --backdrop-ink { syntax: "<color>"; inherits: true; initial-value: #39ff14; }
+@property --glow-neon-soft { syntax: "<color>"; inherits: true; initial-value: rgb(57 255 20 / 0.18); }
+
+:root {
+  --backdrop-ink: #39ff14;
+  --backdrop-opacity: 0.16;
+}
+
+/* Noir sur fond clair : boutique, cours, pages d'information */
+html[data-active-theme="light"],
+html:not([data-active-theme]):has(main[data-theme="light"]) {
+  color-scheme: light;
+  --color-bg: #f4f6f3;
+  --color-surface: #ffffff;
+  --color-text: #0a0d0a;
+  --color-muted: #4b5563;
+  --color-neon: #146c02;
+  --color-neon-soft: #0b5d33;
+  --color-on-neon: #ffffff;
+  --color-white: #0a0d0a; /* les filets « white/10 » deviennent des filets sombres */
+  --backdrop-ink: #0a0d0a;
+  --backdrop-opacity: 0.07;
+  --glow-neon-soft: rgb(20 108 2 / 0.08);
+  --color-red-300: #a31616;
+  --color-red-400: #b01818;
+  --color-amber-200: #7a3b06;
+  --color-amber-300: #85420a;
+}
+
+/* Vert foncé sur vert clair : mise en avant (univers roller, tableau de score) */
+html[data-active-theme="mint"],
+html:not([data-active-theme]):has(main[data-theme="mint"]) {
+  color-scheme: light;
+  --color-bg: #dcfbd5;
+  --color-surface: #f0fdec;
+  --color-text: #06240a;
+  --color-muted: #2f4f33;
+  --color-neon: #0f5a00;
+  --color-neon-soft: #0a5230;
+  --color-on-neon: #ffffff;
+  --color-white: #06240a;
+  --backdrop-ink: #0f5a00;
+  --backdrop-opacity: 0.1;
+  --glow-neon-soft: rgb(15 90 0 / 0.08);
+  --color-red-300: #9b1414;
+  --color-red-400: #a81616;
+  --color-amber-200: #6f3505;
+  --color-amber-300: #7a3b06;
+}
+
+html .ink-dark {
+  color-scheme: dark;
+  --color-bg: #050505;
+  --color-surface: #111111;
+  --color-text: #f5f5f5;
+  --color-muted: #9ca3af;
+  --color-neon: #39ff14;
+  --color-neon-soft: #00e676;
+  --color-on-neon: #050505;
+  --color-white: #ffffff;
+  --glow-neon-soft: rgb(57 255 20 / 0.18);
+  --color-red-300: oklch(80.8% 0.114 19.571);
+  --color-red-400: oklch(70.4% 0.191 22.216);
+  --color-amber-200: oklch(92.4% 0.12 95.746);
+  --color-amber-300: oklch(87.9% 0.169 91.605);
+  color: var(--color-text);
+}
+
+/* ---------- Apparitions : un style par type (RevealDriver, niveau « full » seulement) ---------- */
+[data-mask="armed"][data-reveal="title"] {
+  clip-path: inset(0 0 100% 0);
+  transform: translateY(0.45em);
+}
+[data-mask="armed"][data-reveal="card"] {
+  opacity: 0;
+  transform: translateY(4rem);
+}
+[data-mask="armed"][data-reveal="band"] {
+  clip-path: inset(48% 0 48% 0);
+}
+[data-mask="open"][data-reveal="title"] {
+  clip-path: inset(-15% -5% -15% -5%);
+  transition:
+    clip-path 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+[data-mask="open"][data-reveal="card"] {
+  transition:
+    opacity 0.5s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+[data-mask="open"][data-reveal="band"] {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}

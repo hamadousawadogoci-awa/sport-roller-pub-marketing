@@ -51,7 +51,6 @@ export default function DepartScroll({ children }: { children: React.ReactNode }
           .to(wheelSlide, { xPercent: 150 }, 0)
           .to(wheelSpin, { rotation: "+=360" }, 0)
           // Parallaxe très légère du fond dessiné (transform seulement, même timeline)
-          .to(q('[data-anim="hero-backdrop"]'), { yPercent: 8 }, 0);
 
         void document.fonts.ready.then(() => {
           if (!cancelled) ScrollTrigger.refresh();

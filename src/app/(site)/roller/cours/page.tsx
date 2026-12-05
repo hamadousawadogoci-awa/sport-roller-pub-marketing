@@ -34,7 +34,7 @@ export default async function Page() {
   const tarifsInchanges = coursStatiques.every((s) => cours.find((c) => c.slug === s.slug)?.prixFCFA === s.prixFCFA);
   const questions = faqCours.filter((f) => tarifsInchanges || !f.q.startsWith("Combien"));
   return (
-    <main>
+    <main data-theme="light">
       <PageHero
         eyebrow="Cours de roller"
         title="Nos formules, un seul but : rouler"

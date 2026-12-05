@@ -56,7 +56,7 @@ export default function SceneScore() {
     <ScoreAnimator>
       <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 md:py-24">
         <h2
-          id="titre-score"
+          id="titre-score" data-reveal="title"
           className="text-[2.125rem] leading-none text-text sm:text-5xl md:text-6xl"
         >
           Le tableau <span className="text-neon">de score</span>
@@ -66,7 +66,7 @@ export default function SceneScore() {
           voici où en est la course.
         </p>
 
-        <div className="relative mt-6 overflow-clip rounded-2xl border border-asphalt-edge bg-bg p-4 md:mt-10 md:p-8">
+        <div data-reveal="band" className="ink-dark relative mt-6 overflow-clip rounded-2xl border border-asphalt-edge bg-bg p-4 md:mt-10 md:p-8">
           {/* Trame LED (points) */}
           <div
             aria-hidden="true"

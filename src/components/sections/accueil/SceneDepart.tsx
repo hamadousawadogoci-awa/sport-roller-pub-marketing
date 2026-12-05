@@ -2,7 +2,6 @@
 // qu'ajouter l'effet au défilement.
 import CommunesMarquee from "./CommunesMarquee";
 import DepartScroll from "./DepartScroll";
-import HeroBackdrop from "./hero/HeroBackdrop";
 import HeroMotion from "./hero/HeroMotion";
 import "./hero/hero.css";
 import WheelIllustration from "./WheelIllustration";
@@ -21,7 +20,6 @@ export default function SceneDepart() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_55%_at_85%_35%,var(--glow-neon-soft),transparent)]"
       />
-      <HeroBackdrop />
       <HeroMotion />
       <div className="relative mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 sm:pt-10 lg:pb-16 lg:pt-14">
         <div data-anim="text" className="relative z-10 lg:max-w-[44rem]">

@@ -49,6 +49,7 @@ export default function UniverseSwitcher({ variant = "cards" }: { variant?: "car
         <Link
           key={u.href}
           href={u.href}
+          data-reveal="card"
           className="group relative flex min-h-56 flex-col justify-end overflow-hidden rounded-2xl border border-white/10 bg-surface p-6 transition-[border-color,box-shadow] duration-300 hover:border-neon hover:shadow-neon sm:p-8"
         >
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-neon">{u.kicker}</span>

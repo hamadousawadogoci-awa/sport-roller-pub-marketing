@@ -26,7 +26,7 @@ const valeurs = [
 
 export default function Page() {
   return (
-    <main>
+    <main data-theme="light">
       <PageHero
         eyebrow="À propos"
         title="Votre visibilité sur le terrain et votre passion du roller"

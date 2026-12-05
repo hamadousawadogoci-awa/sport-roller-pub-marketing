@@ -25,7 +25,7 @@ export const revalidate = 60;
 export default async function Page() {
   const cours = await getPublicCourses();
   return (
-    <main>
+    <main data-theme="mint">
       <PageHero
         eyebrow="ROLLER TRAINING & SHOP"
         title="Apprenez le roller, à votre rythme"

@@ -194,7 +194,7 @@ export default function SceneGlisse() {
         <div className="absolute inset-x-0 top-0 z-50 px-4 pt-20 sm:px-6 md:pt-24 calm:static calm:pt-0">
           <div className="mx-auto max-w-7xl">
             <div className="max-w-lg md:max-w-4xl">
-              <h2 id="titre-glisse" className="text-[2.125rem] leading-none text-text sm:text-5xl md:text-6xl">
+              <h2 id="titre-glisse" data-reveal="title" className="text-[2.125rem] leading-none text-text sm:text-5xl md:text-6xl">
                 Votre message traverse <span className="text-neon">la ville</span>
               </h2>
               <p className="mt-3 max-w-md text-[0.9375rem] leading-relaxed text-text md:max-w-xl md:text-base">

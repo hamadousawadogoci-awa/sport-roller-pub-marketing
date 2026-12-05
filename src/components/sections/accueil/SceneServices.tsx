@@ -18,7 +18,7 @@ export default function SceneServices() {
         />
 
         <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col px-4 pt-[4.75rem] sm:px-6 md:pt-24 short:h-auto short:pt-10 calm:h-auto calm:pt-16">
-          <h2 id="titre-services" className="text-[2.125rem] leading-none text-text sm:text-5xl md:text-6xl">
+          <h2 id="titre-services" data-reveal="title" className="text-[2.125rem] leading-none text-text sm:text-5xl md:text-6xl">
             Nos prestations <span className="text-neon">terrain</span>
           </h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-text max-md:[@media(max-height:760px)]:sr-only md:mt-3 md:text-base">

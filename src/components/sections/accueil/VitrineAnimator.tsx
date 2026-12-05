@@ -42,7 +42,7 @@ export default function VitrineAnimator({ children }: { children: React.ReactNod
       id="vitrine"
       aria-labelledby="titre-vitrine"
       data-calm={isStatic ? "" : undefined}
-      className="relative overflow-x-clip bg-asphalt"
+      className="ink-dark relative overflow-x-clip bg-asphalt"
     >
       {children}
     </section>

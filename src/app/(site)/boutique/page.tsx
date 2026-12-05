@@ -24,7 +24,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const products = current ? all.filter((p) => p.category === current) : all;
 
   return (
-    <main>
+    <main data-theme="light">
       <PageHero
         eyebrow="Boutique"
         title="Le matériel pour rouler"

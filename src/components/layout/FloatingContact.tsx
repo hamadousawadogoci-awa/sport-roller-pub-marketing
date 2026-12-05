@@ -45,7 +45,7 @@ export default function FloatingContact() {
   return (
     <div
       ref={root}
-      className="fixed right-4 z-30 flex flex-col items-end gap-3 bottom-[calc(env(safe-area-inset-bottom)+5rem)] md:bottom-6"
+      className="ink-dark fixed right-4 z-30 flex flex-col items-end gap-3 bottom-[calc(env(safe-area-inset-bottom)+5rem)] md:bottom-6"
     >
       <ul id="contact-rapide" aria-label="Moyens de contact" inert={!open} className={`flex flex-col items-end gap-2 ${anim}`}>
         <li>

@@ -42,7 +42,7 @@ export default function GlisseAnimator({ children }: { children: React.ReactNode
       aria-labelledby="titre-glisse"
       // Niveau static forcé (?immersion=static) : même composition fixe que le mouvement réduit (variante `calm:`)
       data-calm={isStatic ? "" : undefined}
-      className="relative h-[180svh] overflow-x-clip md:h-[250svh] calm:h-auto"
+      className="ink-dark relative h-[180svh] overflow-x-clip md:h-[250svh] calm:h-auto"
     >
       {children}
     </section>

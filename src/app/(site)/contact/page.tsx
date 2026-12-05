@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <main>
+    <main data-theme="light">
       <PageHero
         eyebrow="Contact"
         title="Parlons de votre projet"

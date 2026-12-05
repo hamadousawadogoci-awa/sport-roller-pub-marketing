@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <Container as="main" className="py-10">
+    <Container theme="light" as="main" className="py-10">
       <RevealTitle as="h1" hero className="font-display text-4xl tracking-wide sm:text-5xl">Mon panier</RevealTitle>
       <div className="mt-8">
         <CartView zones={communes.map((c) => ({ value: c.slug, label: c.name }))} />

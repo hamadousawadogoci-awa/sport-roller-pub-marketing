@@ -29,7 +29,7 @@ export default function SceneVitrine() {
 
           <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-6 px-4 sm:px-6 md:grid-cols-2 md:items-center md:gap-x-10 md:gap-y-5">
             <div className="md:col-start-1 md:row-start-1 md:self-end">
-              <h2 id="titre-vitrine" data-anim="reveal" className="text-[2.125rem] leading-none text-text sm:text-5xl md:text-6xl">
+              <h2 id="titre-vitrine" data-reveal="title" className="text-[2.125rem] leading-none text-text sm:text-5xl md:text-6xl">
                 La boutique : <span className="text-neon">équipez-vous</span>
               </h2>
               <p data-anim="reveal" className="mt-3 max-w-xl text-sm leading-relaxed text-text md:text-base">

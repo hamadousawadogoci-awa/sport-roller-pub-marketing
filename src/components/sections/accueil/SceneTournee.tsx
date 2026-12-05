@@ -61,6 +61,7 @@ export default function SceneTournee() {
           <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col px-4 pb-[4.5rem] pt-[4.75rem] sm:px-6 md:grid md:grid-cols-[5fr_7fr] md:grid-rows-[auto_minmax(0,1fr)] md:gap-x-10 md:pb-6 md:pt-24 short:flex short:flex-col short:pb-0 short:pt-10 calm:flex calm:flex-col calm:pb-0 calm:pt-16">
             <div className="md:col-start-1 md:row-start-1">
               <h2
+              data-reveal="title"
                 id="titre-tournee"
                 className="text-[1.75rem] leading-none text-text sm:text-5xl lg:text-6xl"
               >

@@ -49,7 +49,7 @@ export default async function SceneCours() {
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-14 pt-10 sm:px-6 md:pb-20">
-        <h2 id="titre-piste" data-anim="reveal" className="text-[2.125rem] leading-none text-text sm:text-5xl md:text-6xl">
+        <h2 id="titre-piste" data-reveal="title" className="text-[2.125rem] leading-none text-text sm:text-5xl md:text-6xl">
           Roller Training : <span className="text-neon">apprendre à glisser</span>
         </h2>
         <p data-anim="reveal" className="mt-3 max-w-xl text-sm leading-relaxed text-text md:text-base">

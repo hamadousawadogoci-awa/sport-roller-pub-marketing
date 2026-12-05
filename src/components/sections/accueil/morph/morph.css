@@ -1,0 +1,35 @@
+.section-morph {
+  position: relative;
+  height: 50svh;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--color-bg) 22%, var(--color-bg) 78%, transparent);
+}
+.section-morph canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.morph-flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(55% 45% at 50% 50%, var(--color-neon), transparent);
+}
+.morph-flash.is-on {
+  animation: morph-flash 0.35s ease-out;
+}
+@keyframes morph-flash {
+  20% {
+    opacity: 0.4;
+  }
+}
+html:is([data-motion="lite"], [data-motion="static"]) .section-morph {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .section-morph {
+    display: none;
+  }
+}

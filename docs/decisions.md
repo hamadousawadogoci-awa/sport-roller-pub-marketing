@@ -144,3 +144,8 @@ Noter ici chaque choix important (fournisseur de paiement, tarifs, hébergement�
 - 2026-12-05 : H1 de l'accueil : la phrase imposée (CLAUDE.md §8 bis) reste entière comme partie fixe ; la partie changeante (8 phrases, src/content/hero.ts, ordre pub d'abord, supposé) est en dessous, plus petite, pour que le LCP reste la partie fixe.
 - 2026-12-05 : animations du hero au niveau « full » seulement ; lite = fond et roue fixes, première phrase ; bouton pause ajouté (WCAG 2.2.2).
 - 2026-12-05 : la roue (3D ou SVG) tourne en continu, arrêtée hors écran, onglet caché ou en pause ; dessin des flyers partagé avec l'ouverture (accueil/flyer-design.ts).
+- 2026-12-05 : fond au trait unique dans le layout racine (components/layout/ambiance) ; il remplace le fond propre au hero ; le bouton pause du hero l'arrête aussi.
+- 2026-12-05 : thèmes neon / light / mint (src/styles/themes.css) ; en-tête, pied de page, boutons flottants, barre de piste, scènes sur asphalte et passages lumineux restent sombres (.ink-dark) pour la lisibilité.
+- 2026-12-05 : passages lumineux (canvas 2D, sans bibliothèque) à 3 endroits : hero → vidéo, services → tournée, score → cours.
+- 2026-12-05 : section vidéo « Découvrez-nous en vidéo » épinglée (GSAP) ; lecture auto muette en boucle (niveau « full »), commandes natives pour le son et la pause ; mobile = nouveau fichier 360p, originaux intacts. La vidéo de fond de « La glisse » était déjà conforme : inchangée.
+- 2026-12-05 : un style par type d'apparition : titres = masque clip-path, cartes = glissement, bande = ouverture ; seulement au niveau « full ».

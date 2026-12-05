@@ -7,13 +7,13 @@
 //  - uniquement transform et opacity ; le masque des mots a une taille fixe : aucun décalage de mise en page ;
 //  - aucune animation si le mouvement est réduit ou si le niveau d'immersion est « static » (même règle que la variante calm) ;
 //  - sur mobile (< 768 px) : titres presque d'un bloc et montées plus courtes ;
-//  - l'accueil a ses propres animations : il est ignoré, comme tout bloc placé dans un élément [data-calm] ou [data-no-reveal].
+//  - un seul style par type : titre = masque clip-path, carte = glissement, bande = ouverture ; niveau « full » seulement ;
+//  - tout bloc placé dans un élément [data-calm] ou [data-no-reveal] est ignoré.
 import { usePathname } from "next/navigation";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { getDeviceTier } from "@/lib/device-tier";
 
 const START = "top 85%";
-const EASE = "power3.out";
 
 type Motion = { mobile: boolean };
 
@@ -26,18 +26,11 @@ function skipped(el: Element) {
   return el.closest("[data-calm], [data-no-reveal]") !== null;
 }
 
-function armTitle(el: HTMLElement, { mobile }: Motion) {
-  const words = el.querySelectorAll<HTMLElement>(".reveal-word");
-  if (words.length === 0 || skipped(el) || !belowFold(el)) return;
-  gsap.set(words, { yPercent: mobile ? 70 : 110, opacity: 0 });
-  const stagger = mobile ? 0.015 : Math.min(0.04, 0.3 / Math.max(words.length - 1, 1));
-  ScrollTrigger.create({
-    trigger: el,
-    start: START,
-    once: true,
-    onEnter: () =>
-      gsap.to(words, { yPercent: 0, opacity: 1, duration: mobile ? 0.45 : 0.55, ease: EASE, stagger, clearProps: "transform,opacity" }),
-  });
+/** Titres (masque), cartes (glissement) et bandes (ouverture) : états en CSS (globals.css), déclenchés à l'entrée à l'écran. */
+function armMask(el: HTMLElement, observer: IntersectionObserver) {
+  if (skipped(el) || !belowFold(el)) return;
+  el.dataset.mask = "armed";
+  observer.observe(el);
 }
 
 function armBlock(el: HTMLElement, { mobile }: Motion, stagger: boolean) {
@@ -75,7 +68,8 @@ export default function RevealDriver() {
 
   useGSAP(
     () => {
-      if (pathname === "/" || getDeviceTier() === "static") return;
+      // Niveaux lite et static : aucun masque animé
+      if (getDeviceTier() !== "full") return;
       const root = document.getElementById("contenu");
       if (!root) return;
 
@@ -85,6 +79,17 @@ export default function RevealDriver() {
         if (!conditions?.motion) return;
         const motion: Motion = { mobile: Boolean(conditions.mobile) };
         const armed = new WeakSet<Element>();
+        const masked: HTMLElement[] = [];
+        const opener = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              (entry.target as HTMLElement).dataset.mask = "open";
+              opener.unobserve(entry.target);
+            }
+          },
+          { rootMargin: "0px 0px -12% 0px" },
+        );
 
         const arm = (el: HTMLElement, fn: () => void) => {
           if (armed.has(el)) return;
@@ -93,7 +98,12 @@ export default function RevealDriver() {
         };
 
         const scan = () => {
-          root.querySelectorAll<HTMLElement>('[data-reveal="title"]').forEach((el) => arm(el, () => armTitle(el, motion)));
+          root.querySelectorAll<HTMLElement>('[data-reveal="title"], [data-reveal="card"], [data-reveal="band"]').forEach((el) =>
+            arm(el, () => {
+              masked.push(el);
+              armMask(el, opener);
+            }),
+          );
           root.querySelectorAll<HTMLElement>('[data-reveal="fade"], [data-reveal="stagger"]').forEach((el) =>
             arm(el, () => armBlock(el, motion, el.dataset.reveal === "stagger")),
           );
@@ -118,6 +128,8 @@ export default function RevealDriver() {
         return () => {
           cancelAnimationFrame(frame);
           observer.disconnect();
+          opener.disconnect();
+          masked.forEach((el) => delete el.dataset.mask);
         };
       });
 

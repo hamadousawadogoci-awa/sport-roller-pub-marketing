@@ -30,7 +30,7 @@ export default function SceneArrivee() {
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-4xl px-4 pb-16 pt-6 text-center sm:px-6 md:pb-24">
-        <h2 id="titre-arrivee" className="text-5xl leading-none text-text sm:text-7xl md:text-8xl">
+        <h2 id="titre-arrivee" data-reveal="title" className="text-5xl leading-none text-text sm:text-7xl md:text-8xl">
           Prenez <span className="text-neon">le départ</span>
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-text md:text-base">

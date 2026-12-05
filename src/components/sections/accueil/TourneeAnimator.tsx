@@ -42,7 +42,7 @@ export default function TourneeAnimator({ children }: { children: React.ReactNod
       id="tournee"
       aria-labelledby="titre-tournee"
       data-calm={isStatic ? "" : undefined}
-      className="relative overflow-x-clip bg-asphalt"
+      className="ink-dark relative overflow-x-clip bg-asphalt"
     >
       {children}
     </section>

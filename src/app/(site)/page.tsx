@@ -7,6 +7,7 @@ import UniverseBar from "@/components/layout/UniverseBar";
 import UniverseSwitcher from "@/components/layout/UniverseSwitcher";
 import PresentationVideo from "@/components/sections/PresentationVideo";
 import SceneArrivee from "@/components/sections/accueil/SceneArrivee";
+import SectionMorph from "@/components/sections/accueil/morph/SectionMorph";
 import SceneDepart from "@/components/sections/accueil/SceneDepart";
 import Ouverture from "@/components/sections/accueil/ouverture/Ouverture";
 import SceneGlisse from "@/components/sections/accueil/SceneGlisse";
@@ -32,12 +33,15 @@ export default function Page() {
       <Ouverture />
       <ImmersionProvider>
         <SceneDepart />
-        {/* Vidéo de présentation (export de /motion) : chargée seulement au clic */}
+        <SectionMorph from="wheel" to="flyer" />
+        {/* Vidéo de présentation (export de /motion) : chargée à l'approche */}
         <PresentationVideo />
         <SceneGlisse />
         <SceneServices />
+        <SectionMorph from="flyer" to="track" />
         <SceneTournee />
         <SceneScore />
+        <SectionMorph from="track" to="wheel" />
         <SceneCours />
         <SceneVitrine />
         <SceneArrivee />
@@ -45,9 +49,11 @@ export default function Page() {
       </ImmersionProvider>
 
       {/* Cartes des deux univers, en attendant les scènes suivantes */}
-      <Container as="section" flush className="space-y-6 pb-4 pt-6 sm:pt-10">
-        <UniverseSwitcher />
-      </Container>
+      <div data-theme="light">
+        <Container as="section" flush reveal={false} className="space-y-6 pb-4 pt-6 sm:pt-10">
+          <UniverseSwitcher />
+        </Container>
+      </div>
     </main>
   );
 }
