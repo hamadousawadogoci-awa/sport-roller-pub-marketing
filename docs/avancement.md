@@ -94,3 +94,4 @@ Cocher chaque étape une fois validée.
 | 2026-12-05 | Boutique — effet particules | Fait sur `feat/boutique-articles` ; tsc, lint, build OK ; vérifié sur écran large (animation, pause, version fixe). **Reste** : contrôle visuel sur téléphone. |
 - 2026-12-05 : transition hero → vidéo refaite (branche feat/transition-v2) ; contrôle visuel Playwright 1440 et 390 px, lite, mouvement réduit, console sans erreur ; tsc et lint OK ; captures locales dans docs/references/captures/transition-v2/. À faire : essai sur un vrai téléphone, Lighthouse mobile sur l'aperçu en ligne.
 - 2026-12-05 : fin de la transition remplacée par la section « Contactez-nous » (roue en fond, boutons Appeler / WhatsApp / Email).
+- 2026-12-05 : décor flottant (flyers, cartes, tickets, feuille à sceau sans texte) autour de la roue ; à vérifier sur un vrai téléphone.

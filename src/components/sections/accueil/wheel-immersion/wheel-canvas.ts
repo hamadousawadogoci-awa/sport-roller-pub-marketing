@@ -13,7 +13,6 @@ export function createWheelScene(canvas: HTMLCanvasElement) {
   const context = canvas.getContext("2d");
   const style = getComputedStyle(canvas);
   const neon = style.getPropertyValue("--color-neon").trim();
-  const background = style.getPropertyValue("--color-bg").trim();
   const compact = window.innerWidth < 768;
   const facets = buildWheel(compact);
 
@@ -28,11 +27,6 @@ export function createWheelScene(canvas: HTMLCanvasElement) {
     }
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, width, height);
-
-    // Fond noir : s'installe au début
-    context.globalAlpha = phase(p, 0, 0.16);
-    context.fillStyle = background;
-    context.fillRect(0, 0, width, height);
 
     const cx = width / 2;
     const cy = height / 2;

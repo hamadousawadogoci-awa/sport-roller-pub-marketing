@@ -1,0 +1,66 @@
+/* Décor : position et parallaxe sur .fg-item (variable --p), flottement sur le SVG. Zones latérales et haute. */
+.fg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fg-item {
+  position: absolute;
+  width: min(var(--w), 8.5vw);
+  translate: 0 calc((0.7 - var(--p, 0.7)) * var(--depth));
+}
+.fg-item svg {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke: var(--color-neon);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.5;
+  rotate: var(--tilt);
+}
+.fg-item:nth-child(1) { left:6%; top: 16%; --w: 84px; --tilt: -12deg; --depth: 70px; --time: 7.5s; --delay: 0s; }
+.fg-item:nth-child(2) { right:7%; top: 20%; --w: 120px; --tilt: 9deg; --depth: 110px; --time: 9s; --delay: -3s; }
+.fg-item:nth-child(3) { left:5%; top: 47%; --w: 110px; --tilt: 7deg; --depth: 40px; --time: 8.2s; --delay: -5s; }
+.fg-item:nth-child(4) { right:4%; top: 52%; --w: 104px; --tilt: -8deg; --depth: 60px; --time: 10.5s; --delay: -1s; }
+.fg-item:nth-child(5) { left:5%; top: 76%; --w: 116px; --tilt: -6deg; --depth: 120px; --time: 9.6s; --delay: -7s; }
+.fg-item:nth-child(6) { right:12%; top: 76%; --w: 72px; --tilt: 14deg; --depth: 80px; --time: 7s; --delay: -2s; }
+.fg-item:nth-child(7) { left:31%; top: 10%; --w: 92px; --tilt: 6deg; --depth: 40px; --time: 11s; --delay: -6s; }
+.fg-item:nth-child(8) { right:29%; top: 10%; --w: 80px; --tilt: -11deg; --depth: 55px; --time: 8.8s; --delay: -4s; }
+
+.wi[data-armed] .fg-item svg {
+  animation: fg-float var(--time) ease-in-out var(--delay) infinite alternate paused;
+}
+.wi[data-armed][data-live] .fg-item svg {
+  animation-play-state: running;
+}
+@keyframes fg-float {
+  from {
+    transform: translate3d(-5px, -9px, 0) rotate(-4deg);
+  }
+  to {
+    transform: translate3d(6px, 10px, 0) rotate(5deg);
+  }
+}
+
+/* Tablette et mobile : quatre éléments, en haut et en bas seulement ; masqués si fixe ou écran bas. */
+@media (max-width: 1023px) {
+  .fg-item { width: var(--w); }
+  .fg-item:nth-child(n + 5) {
+    display: none;
+  }
+  .fg-item:nth-child(1) { left: 2%; top: 10%; --w: 40px; --depth: 16px; }
+  .fg-item:nth-child(2) { right: 4%; top: 11%; --w: 62px; --depth: 20px; }
+  .fg-item:nth-child(3) { left: 22%; top: 87%; --w: 58px; --depth: 14px; }
+  .fg-item:nth-child(4) { left: 52%; top: 86%; --w: 56px; --depth: 18px; }
+  .wi:not([data-armed]) .fg {
+    display: none;
+  }
+}
+@media (max-width: 1023px) and (max-height: 759px) {
+  .fg {
+    display: none;
+  }
+}

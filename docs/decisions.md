@@ -159,3 +159,5 @@ Noter ici chaque choix important (fournisseur de paiement, tarifs, hébergement�
 - 2026-12-05 : `SectionMorph` conservé pour les deux autres passages (services → tournée, score → cours) ; seul celui du hero est retiré.
 - 2026-12-05 : « Suivez la course » et le passage par le moyeu remplacés par la section « Contactez-nous » : la roue s'agrandit et s'estompe en fond ; la vidéo suit normalement (`data-rise` retiré).
 - 2026-12-05 : section contact fixe en lite, mouvement réduit, sans JavaScript et sous 600 px de haut ; icônes partagées avec le bouton flottant (`ContactIcons.tsx`).
+- 2026-12-05 : décor de la section contact en SVG + CSS (`FloatingGoods.tsx`) : 8 éléments dès 1024 px, 4 en dessous ; masqué sous 1024 px en version fixe ou si l'écran fait moins de 760 px de haut ; pas de suivi de la souris.
+- 2026-12-05 : le canvas de la roue ne peint plus de fond (la section l'a déjà), pour que le décor passe derrière la roue.

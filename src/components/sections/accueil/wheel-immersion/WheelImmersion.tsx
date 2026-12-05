@@ -8,6 +8,7 @@ import { useImmersion } from "@/components/layout/ImmersionProvider";
 import { getDeviceTier } from "@/lib/device-tier";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import ContactPanel from "./ContactPanel";
+import FloatingGoods from "./FloatingGoods";
 import { createWheelScene } from "./wheel-canvas";
 import { buildWheel } from "./wheel-geometry";
 import "./wheel-immersion.css";
@@ -39,10 +40,13 @@ export default function WheelImmersion() {
           frame = 0;
           if (!visible || document.hidden) return;
           draw(state.p, time);
+          root.style.setProperty("--p", state.p.toFixed(3));
           root.toggleAttribute("data-shown", state.p >= 0.55);
           frame = requestAnimationFrame(render);
         };
         const wake = () => {
+          // Flottement du décor en pause hors écran ou onglet caché
+          root.toggleAttribute("data-live", visible && !document.hidden);
           if (visible && !document.hidden && !frame) frame = requestAnimationFrame(render);
         };
 
@@ -65,6 +69,8 @@ export default function WheelImmersion() {
           cancelAnimationFrame(frame);
           delete root.dataset.armed;
           delete root.dataset.shown;
+          delete root.dataset.live;
+          root.style.removeProperty("--p");
         };
       });
       return () => mm.revert();
@@ -75,6 +81,8 @@ export default function WheelImmersion() {
   return (
     <section ref={rootRef} aria-labelledby="titre-contact" data-no-reveal className="wi ink-dark">
       <div className="wi-stage">
+        {/* Avant le canvas : le décor passe derrière la roue */}
+        <FloatingGoods />
         <canvas aria-hidden="true" />
         <svg aria-hidden="true" className="wi-still" viewBox="-104 -104 208 208" focusable="false">
           <path d={STILL} />
