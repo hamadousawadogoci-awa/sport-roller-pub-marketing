@@ -88,3 +88,4 @@ Cocher chaque étape une fois validée.
 - 2026-12-05 : scène 4, photos des communes en pellicule (branche feat/scene4-images-communes).
 - 2026-12-05 : ouverture animée, dossier de références prêt ; en attente : approbation du MCP Playwright, vidéos et references.md.
 - 2026-12-05 : ouverture animée « la roue trace le nom » + flyers à la place de l'intro 3-2-1-GO (branche feat/ouverture-animee) ; testée à 360 px en local. À faire : essai sur un vrai téléphone, Lighthouse mobile et LCP sur l'aperçu en ligne.
+- 2026-12-05 : hero de l'accueil animé (titre changeant, flyers de la roue, fond au trait, bouton pause) sur la branche feat/accueil-hero-anime ; tsc et lint OK, testé en local (1440, 450, 360 px, lite). À faire : valider l'ordre des phrases, essai sur un vrai téléphone, Lighthouse mobile et LCP sur l'aperçu en ligne.

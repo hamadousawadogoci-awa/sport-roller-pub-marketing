@@ -2,6 +2,8 @@
 // Les conditions de niveau reprennent src/lib/device-tier.ts : seul le niveau « full » joue l'ouverture,
 // et jamais en mouvement réduit (même avec ?immersion=full).
 // Le mouvement de la roue ci-dessous (fonction `roll`) doit rester accordé aux keyframes de ouverture.css.
+import { FLYER_MARKS, FLYER_PAPERS } from "../flyer-design";
+
 export const OUVERTURE_SCRIPT = `(function () {
   var root = document.getElementById("ouverture");
   if (!root) return;
@@ -73,13 +75,10 @@ export const OUVERTURE_SCRIPT = `(function () {
     g.fillStyle = color(paper);
     g.fillRect(0, 0, 36, 48);
     g.fillStyle = color("--color-on-neon");
-    g.fillRect(5, 6, 26, 10);
-    g.fillRect(5, 23, 26, 3);
-    g.fillRect(5, 31, 26, 3);
-    g.fillRect(5, 39, 16, 3);
+    ${JSON.stringify(FLYER_MARKS)}.forEach(function (m) { g.fillRect(m[0], m[1], m[2], m[3]); });
     return s;
   }
-  var sprites = [sprite("--color-flyer-yellow"), sprite("--color-neon"), sprite("--color-text")];
+  var sprites = ${JSON.stringify(FLYER_PAPERS)}.map(sprite);
 
   // Zone du nom (à laisser libre) : les flyers se rangent autour
   var box = [w, h, 0, 0];

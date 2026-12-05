@@ -141,3 +141,6 @@ Noter ici chaque choix important (fournisseur de paiement, tarifs, hébergement�
 - 2026-12-05 : références d'ouverture dans docs/references/ (locales, ignorées par Git et Vercel) ; .vercelignore créé et reprenant les exclusions sensibles de .gitignore ; .playwright-mcp/ ignoré.
 - 2026-12-05 : ouverture, choix A (« La roue trace le nom ») enrichi des flyers de B ; elle REMPLACE l'intro 3-2-1-GO (feux, contour du logo, allumage lettre à lettre supprimés ; H1 néon d'emblée).
 - 2026-12-05 : ouverture jouée au niveau « full » seulement (aucune en lite, mouvement réduit, sans JavaScript, stockage bloqué, lien avec ancre) ; une fois par session (`srpm-ouverture`) ; sortie à 2,1–2,25 s, fin vers 2,9 s, sécurité CSS à 3 s ; script en ligne (avant React), molette, balayage et Échap la ferment aussi.
+- 2026-12-05 : H1 de l'accueil : la phrase imposée (CLAUDE.md §8 bis) reste entière comme partie fixe ; la partie changeante (8 phrases, src/content/hero.ts, ordre pub d'abord, supposé) est en dessous, plus petite, pour que le LCP reste la partie fixe.
+- 2026-12-05 : animations du hero au niveau « full » seulement ; lite = fond et roue fixes, première phrase ; bouton pause ajouté (WCAG 2.2.2).
+- 2026-12-05 : la roue (3D ou SVG) tourne en continu, arrêtée hors écran, onglet caché ou en pause ; dessin des flyers partagé avec l'ouverture (accueil/flyer-design.ts).

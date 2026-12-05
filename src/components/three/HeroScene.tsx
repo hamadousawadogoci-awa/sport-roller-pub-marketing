@@ -3,8 +3,8 @@
 // Scène 1 : la roue en 3D. Elle ne contient AUCUNE timeline : elle lit, à chaque tick GSAP, la rotation
 // et la position de la roue SVG (les tweens de DepartScroll, au défilement).
 // La sortie à droite est faite par le DOM (le canvas est dans le même calque « wheel-slide » que le SVG).
-// WCAG 2.2.2 : la petite rotation automatique de début s'éteint toute seule (≤ 4 s après le montage, et
-// jamais au-delà de 7 s après le chargement de la page) ; ensuite la roue ne tourne qu'au défilement.
+// Après l'élan de début, la roue continue de tourner lentement tant que le hero est animé
+// (data-hero-motion="on", posé par HeroMotion : coupé hors écran, onglet caché ou bouton pause — WCAG 2.2.2).
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import type { Group } from "three";
@@ -22,6 +22,7 @@ const AUTO_SPIN_SPEED = 3.5; // rad/s au départ, tombe à 0 en AUTO_SPIN_MS
 const AUTO_SPIN_MS = 4000;
 const AUTO_SPIN_PAGE_LIMIT_MS = 7000; // au plus après le chargement de la page
 const ROTATION_EPSILON = 0.01;
+const IDLE_SPIN_SPEED = 0.45; // rad/s, rotation lente continue
 
 export default function HeroScene({ driver, onReady }: SceneProps) {
   const { ping } = useSceneActivity();
@@ -32,6 +33,7 @@ export default function HeroScene({ driver, onReady }: SceneProps) {
   const onReadyRef = useRef(onReady);
   const driven = useRef({ rotation: 0, slide: 0 });
   const auto = useRef({ start: 0, end: 0, angle: 0 });
+  const looping = useRef(false);
 
   useEffect(() => {
     onReadyRef.current = onReady;
@@ -51,13 +53,15 @@ export default function HeroScene({ driver, onReady }: SceneProps) {
     driven.current = read();
     invalidate();
 
+    const hero = driver?.closest<HTMLElement>("section") ?? null;
     const onTick = () => {
+      looping.current = hero?.dataset.heroMotion === "on";
       const next = read();
       const prev = driven.current;
       const changed =
         Math.abs(next.rotation - prev.rotation) > ROTATION_EPSILON || Math.abs(next.slide - prev.slide) > ROTATION_EPSILON;
       driven.current = next;
-      if (changed || performance.now() < auto.current.end) ping();
+      if (changed || looping.current || performance.now() < auto.current.end) ping();
     };
     gsap.ticker.add(onTick);
     return () => gsap.ticker.remove(onTick);
@@ -75,6 +79,8 @@ export default function HeroScene({ driver, onReady }: SceneProps) {
       const left = 1 - (now - start) / (end - start);
       auto.current.angle += AUTO_SPIN_SPEED * left * left * Math.min(delta, 0.05);
     }
+
+    if (looping.current) auto.current.angle += IDLE_SPIN_SPEED * Math.min(delta, 0.05);
 
     const { rotation, slide } = driven.current;
     // Même sens que le SVG : une rotation positive est horaire à l'écran, donc négative en Z pour three

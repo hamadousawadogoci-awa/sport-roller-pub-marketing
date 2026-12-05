@@ -15,7 +15,7 @@ const holes = Array.from({ length: 6 }, (_, i) => {
 function WheelSvg() {
   return (
     <div data-anim="wheel-spin" className="size-full">
-      <svg viewBox="0 0 200 200" className="size-full" fill="none">
+      <svg viewBox="0 0 200 200" className="hero-wheel size-full" fill="none">
         {/* Bandage */}
         <circle cx="100" cy="100" r="96" className="fill-asphalt stroke-neon" strokeWidth="2.5" />
         <circle cx="100" cy="100" r="86" className="stroke-asphalt-edge" strokeWidth="9" strokeDasharray="5 7" />
