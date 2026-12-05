@@ -1,0 +1,21 @@
+# Références d'inspiration (contenus tiers) : jamais déployées
+docs/references/
+.playwright-mcp/
+
+# Ce fichier prend le pas sur .gitignore lors d'un envoi direct (Vercel CLI) :
+# on répète ici les fichiers locaux qui ne doivent pas partir.
+.env*
+!.env.example
+media-originaux/
+public/videos/
+docs/archives/
+backups/
+sauvegardes/
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.rar
+*.bak
+*.dump
+*.sql.gz
