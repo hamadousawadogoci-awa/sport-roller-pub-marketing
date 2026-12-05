@@ -130,6 +130,14 @@ describe("configuration", () => {
     assert.equal(getPaymentProvider({}), null);
     assert.equal(getPaymentProvider(full)?.mode, "test");
   });
+  test("sur Vercel, le mode réel n'est accepté qu'en Production", () => {
+    const live = { ...full, PAYMENT_MODE: "live", PAYMENT_API_KEY: "sk_live_abc" };
+    assert.equal(paymentSettingsFromEnv({ ...live, VERCEL_ENV: "preview" }).enabled, false);
+    assert.equal(paymentSettingsFromEnv({ ...live, VERCEL_ENV: "development" }).enabled, false);
+    assert.equal(getPaymentProvider({ ...live, VERCEL_ENV: "preview" }), null);
+    assert.ok(paymentSettingsFromEnv({ ...live, VERCEL_ENV: "production" }).enabled);
+    assert.ok(paymentSettingsFromEnv({ ...full, VERCEL_ENV: "preview" }).enabled);
+  });
   test("durée de la page de paiement bornée ; secret des liens d'au moins 32 caractères", () => {
     assert.equal(paymentSessionMinutes({}), 30);
     assert.equal(paymentSessionMinutes({ PAYMENT_SESSION_MINUTES: "1" }), 10);

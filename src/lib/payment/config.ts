@@ -34,6 +34,11 @@ export function paymentSettingsFromEnv(env: Env = process.env): PaymentSettings 
   }
   // Mode réel seulement s'il est demandé explicitement.
   const mode: PaymentMode = rawMode === "live" ? "live" : "test";
+  // Garde-fou : sur Vercel, l'argent réel est réservé à la Production (VERCEL_ENV est fourni par Vercel).
+  const vercelEnv = clean(env.VERCEL_ENV);
+  if (mode === "live" && vercelEnv && vercelEnv !== "production") {
+    return { enabled: false, mode, reason: "PAYMENT_MODE=live refusé hors Production" };
+  }
   const provider = clean(env.PAYMENT_PROVIDER).toLowerCase();
   if (!provider) return { enabled: false, mode, reason: "PAYMENT_PROVIDER vide" };
   if (provider !== SASPAY_PROVIDER_ID) return { enabled: false, mode, reason: `Agrégateur « ${provider} » non pris en charge` };
