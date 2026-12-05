@@ -3,10 +3,12 @@
 // sont décoratifs (aria-hidden). Sans JavaScript ou en mouvement réduit : tracé entièrement dessiné,
 // toutes les stations allumées, marqueur à l'arrivée, pas d'épinglage (variante `calm:`).
 // Conteneur de hauteur fixe + scène sticky : charger l'animation plus tard ne décale rien.
-// À chaque arrêt une carte photo sort de la station (décorative, aria-hidden) ; en composition fixe,
+// À chaque arrêt la carte photo avance comme une pellicule (décorative, aria-hidden) ; en composition fixe,
 // elle est remplacée par une grille des 13 communes.
 import Link from "next/link";
 import CartePhotoCommune from "./CartePhotoCommune";
+import CartePellicule from "./CartePellicule";
+import CommunesStrip from "./CommunesStrip";
 import TourneeAnimator from "./TourneeAnimator";
 import Button from "@/components/ui/Button";
 import { communeHref, communes } from "@/content/communes";
@@ -212,21 +214,19 @@ export default function SceneTournee() {
                 </g>
               </svg>
             </div>
-            {/* Cartes photo superposées. Téléphone : sous le plan, à gauche du bouton WhatsApp. */}
+            {/* Carte photo « pellicule ». Téléphone : sous le plan, à gauche du bouton WhatsApp. */}
             <div
-              data-anim="cards"
               aria-hidden="true"
-              className="relative mr-[4.25rem] mt-2 h-28 shrink-0 md:col-start-1 md:row-start-2 md:mr-0 md:mt-4 md:h-[calc(clamp(6rem,24svh,15rem)+6rem)] md:max-w-md md:self-start short:hidden calm:hidden"
+              className="relative mr-[4.25rem] mt-2 h-28 shrink-0 md:col-start-1 md:row-start-2 md:mr-0 md:mt-4 md:h-[clamp(12rem,36svh,19rem)] md:max-w-md md:self-start short:hidden calm:hidden"
             >
-              {stations.map(({ commune }) => (
-                <div key={commune.slug} data-anim="commune-card" className="invisible absolute inset-0 opacity-0">
-                  <CartePhotoCommune commune={commune} compact />
-                </div>
-              ))}
+              <CartePellicule />
             </div>
           </div>
         </div>
       </div>
+
+      {/* Photos des communes, sous la carte */}
+      <CommunesStrip />
 
       {/* Composition fixe (mouvement réduit, écran bas, sans JavaScript) : grille des communes */}
       <ul

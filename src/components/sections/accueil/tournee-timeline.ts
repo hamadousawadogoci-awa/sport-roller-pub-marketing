@@ -1,7 +1,8 @@
 // Logique d'animation de la scène 4 (chargée à la demande par TourneeAnimator, avec DrawSVG et MotionPath).
 //  - une seule timeline scrubée sur la progression du conteneur (la scène est sticky en CSS, pas d'épinglage JS) ;
 //  - une étape par commune : le tracé néon se dessine (DrawSVG) et le marqueur roule (MotionPath) jusqu'à la
-//    station, qui s'allume ; sa carte photo sort du point, puis laisse la place à la suivante ;
+//    station, qui s'allume ; la carte photo avance comme une pellicule (ancienne à gauche, nouvelle depuis la
+//    droite, lignes de vitesse), le nom et la phrase changent en même temps ;
 //  - la position de chaque station sur le tracé est trouvée par échantillonnage (getPointAtLength) ;
 //  - le bandeau « Prochain arrêt » change au départ vers la station (opacité de lignes superposées).
 // Seule exception à « transform et opacity » : stroke-dashoffset (DrawSVG) sur ce seul tracé.
@@ -11,6 +12,8 @@ const SAMPLES = 400;
 /** Part de chaque étape passée à rouler (le reste : arrêt avec la carte). */
 const TRAVEL = 0.4;
 const START = 0.0005;
+/** Durée du défilement d'une photo à l'autre (en étapes). */
+const SLIDE = 0.3;
 
 /** Fraction (0 à 1) du tracé à laquelle passe chaque station, dans l'ordre (recherche toujours vers l'avant). */
 function stationFractions(route: SVGPathElement, stations: SVGCircleElement[]): number[] {
@@ -36,7 +39,7 @@ function stationFractions(route: SVGPathElement, stations: SVGCircleElement[]): 
   });
 }
 
-export function initTournee(section: HTMLElement): () => void {
+export function initTournee(section: HTMLElement, { slide }: { slide: boolean }): () => void {
   const one = <T extends Element>(name: string) => section.querySelector<T>(`[data-anim="${name}"]`);
   const many = <T extends Element>(name: string) => gsap.utils.toArray<T>(`[data-anim="${name}"]`, section);
 
@@ -46,11 +49,12 @@ export function initTournee(section: HTMLElement): () => void {
   const markerPos = one<SVGGElement>("marker-pos");
   const stations = many<SVGCircleElement>("station");
   const banners = many<HTMLElement>("banner"); // une ligne par station, puis la ligne « Terminus »
-  const cardZone = one<HTMLElement>("cards");
-  const cards = many<HTMLElement>("commune-card");
+  const photos = many<HTMLElement>("commune-photo");
+  const captions = many<HTMLElement>("commune-caption");
+  const speedLines = one<HTMLElement>("speed-lines");
   const firstBanner = banners[0];
   const terminus = banners[banners.length - 1];
-  if (!track || !route || !marker || !markerPos || !cardZone || stations.length === 0 || !firstBanner || !terminus) {
+  if (!track || !route || !marker || !markerPos || stations.length === 0 || !firstBanner || !terminus) {
     return () => {};
   }
 
@@ -95,24 +99,33 @@ export function initTournee(section: HTMLElement): () => void {
         // Poser tracé et marqueur au départ : à exactement 0, le marqueur reviendrait à son origine (coin du plan)
         travel.progress(START);
 
-        // Écart entre la station et le centre de la zone des cartes : point de départ de chaque carte
-        const offset = (station: Element, axis: "x" | "y") => {
-          const from = station.getBoundingClientRect();
-          const to = cardZone.getBoundingClientRect();
-          return axis === "x"
-            ? from.left + from.width / 2 - (to.left + to.width / 2)
-            : from.top + from.height / 2 - (to.top + to.height / 2);
+        // Pellicule : la première photo en place, les autres hors champ à droite
+        gsap.set(photos, { x: 0, xPercent: (i: number) => (i === 0 ? 0 : 100) });
+
+        // Chargement différé : la photo en cours et la suivante sont demandées en avance
+        const preload = (progress: number) => {
+          const current = Math.floor(progress * stations.length);
+          photos.slice(0, current + 2).forEach((photo) => {
+            const image = photo.querySelector("img");
+            if (image && image.loading !== "eager") image.loading = "eager";
+          });
         };
 
         // Une unité de temps par commune : trajet jusqu'à la station, puis arrêt avec la carte
         const tl = gsap.timeline({
           defaults: { ease: "none" },
-          scrollTrigger: { trigger: track, start: "top top", end: "bottom bottom", scrub: 0.5, invalidateOnRefresh: true },
+          scrollTrigger: {
+            trigger: track,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.5,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => preload(self.progress),
+          },
         });
         tl.set(firstBanner, { opacity: 1 }, 0);
 
         stations.forEach((station, index) => {
-          const card = cards[index];
           const banner = banners[index];
           const fraction = fractions[index] ?? 1;
           const departure = index - TRAVEL;
@@ -137,24 +150,29 @@ export function initTournee(section: HTMLElement): () => void {
             index,
           );
 
-          if (!card) return;
-          // La carte sort de la station : zoom + glissement
-          tl.fromTo(
-            card,
-            { x: () => offset(station, "x"), y: () => offset(station, "y"), scale: 0.08, autoAlpha: 0 },
-            { x: 0, y: 0, scale: 1, autoAlpha: 1, duration: 0.35, ease: "power2.out" },
-            index,
-          );
-          // Elle s'efface juste avant l'arrivée de la suivante (la dernière reste)
-          if (index < stations.length - 1) {
-            // fromTo : état de départ explicite, pour un retour en arrière fidèle même après un recalcul
-            tl.fromTo(
-              card,
-              { autoAlpha: 1, y: 0 },
-              { autoAlpha: 0, y: -16, duration: 0.15, immediateRender: false },
-              index + 0.85,
-            );
+          const photo = photos[index];
+          const previousPhoto = photos[index - 1];
+          const caption = captions[index];
+          const previousCaption = captions[index - 1];
+          if (!photo || !previousPhoto || !caption || !previousCaption) return;
+
+          // La photo change à l'arrivée à la station, le nom et la phrase au même instant
+          const from = index - SLIDE / 2;
+          if (!slide) {
+            tl.set(previousPhoto, { xPercent: -100 }, index);
+            tl.set(photo, { xPercent: 0 }, index);
+          } else {
+            const move = { duration: SLIDE, ease: "power2.inOut", immediateRender: false };
+            tl.fromTo(previousPhoto, { xPercent: 0 }, { xPercent: -100, ...move }, from);
+            tl.fromTo(photo, { xPercent: 100 }, { xPercent: 0, ...move }, from);
+            if (speedLines) {
+              const half = { duration: SLIDE / 2, immediateRender: false };
+              tl.fromTo(speedLines, { autoAlpha: 0, xPercent: 40 }, { autoAlpha: 0.8, xPercent: 0, ...half }, from);
+              tl.fromTo(speedLines, { autoAlpha: 0.8, xPercent: 0 }, { autoAlpha: 0, xPercent: -40, ...half }, index);
+            }
           }
+          tl.set(previousCaption, { autoAlpha: 0 }, index);
+          tl.set(caption, { autoAlpha: 1 }, index);
         });
 
         // Arrivée : « Terminus : toute la ville », puis la section se libère

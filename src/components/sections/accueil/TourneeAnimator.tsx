@@ -21,7 +21,8 @@ export default function TourneeAnimator({ children }: { children: React.ReactNod
         if (!entries.some((entry) => entry.isIntersecting)) return;
         observer.disconnect();
         void import("./tournee-timeline").then(({ initTournee }) => {
-          if (!cancelled) cleanup = initTournee(section);
+          // Niveau allégé : la photo change sans mouvement
+          if (!cancelled) cleanup = initTournee(section, { slide: tier === "full" });
         });
       },
       { rootMargin: "100% 0px" },
@@ -33,7 +34,7 @@ export default function TourneeAnimator({ children }: { children: React.ReactNod
       observer.disconnect();
       cleanup?.();
     };
-  }, [isStatic]);
+  }, [isStatic, tier]);
 
   return (
     <section
