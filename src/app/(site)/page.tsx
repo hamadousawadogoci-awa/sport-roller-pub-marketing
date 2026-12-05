@@ -2,13 +2,10 @@
 // d'univers en attendant les scènes suivantes. UniverseBar : barre de piste persistante (scènes 2 à 7).
 import type { Metadata } from "next";
 import Container from "@/components/layout/Container";
-import JsonLd from "@/components/layout/JsonLd";
 import { ImmersionProvider } from "@/components/layout/ImmersionProvider";
 import UniverseBar from "@/components/layout/UniverseBar";
 import UniverseSwitcher from "@/components/layout/UniverseSwitcher";
 import PresentationVideo from "@/components/sections/PresentationVideo";
-import { videoJsonLd } from "@/content/presentation-video";
-import { siteUrl } from "@/lib/site-url";
 import SceneArrivee from "@/components/sections/accueil/SceneArrivee";
 import SectionMorph from "@/components/sections/accueil/morph/SectionMorph";
 import SceneDepart from "@/components/sections/accueil/SceneDepart";
@@ -33,12 +30,11 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <main>
-      <JsonLd data={videoJsonLd(siteUrl)} />
       <Ouverture />
       <ImmersionProvider>
         <SceneDepart />
         <SectionMorph from="wheel" to="flyer" />
-        {/* Vidéo de présentation : carte avec aperçu, vidéo complète au clic */}
+        {/* Vidéo de présentation (export de /motion) : chargée à l'approche */}
         <PresentationVideo />
         <SceneGlisse />
         <SceneServices />

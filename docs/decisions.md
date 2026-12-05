@@ -147,5 +147,5 @@ Noter ici chaque choix important (fournisseur de paiement, tarifs, hébergement�
 - 2026-12-05 : fond au trait unique dans le layout racine (components/layout/ambiance) ; il remplace le fond propre au hero ; le bouton pause du hero l'arrête aussi.
 - 2026-12-05 : thèmes neon / light / mint (src/styles/themes.css) ; en-tête, pied de page, boutons flottants, barre de piste, scènes sur asphalte et passages lumineux restent sombres (.ink-dark) pour la lisibilité.
 - 2026-12-05 : passages lumineux (canvas 2D, sans bibliothèque) à 3 endroits : hero → vidéo, services → tournée, score → cours.
-- 2026-12-05 : section vidéo = carte qui défile (plus d'épinglage) + lecteur au clic, à la demande du client ; aperçu muet de 7 s (extrait à 32,5 s) ; vidéo complète 360p sous 1024 px, 1080p au-delà ; pas de sous-titres (aucun fichier) ; date VideoObject = date de l'export (2026-11-28).
+- 2026-12-05 : section vidéo « Découvrez-nous en vidéo » épinglée (GSAP) ; lecture auto muette en boucle (niveau « full »), commandes natives pour le son et la pause ; mobile = nouveau fichier 360p, originaux intacts. La vidéo de fond de « La glisse » était déjà conforme : inchangée.
 - 2026-12-05 : un style par type d'apparition : titres = masque clip-path, cartes = glissement, bande = ouverture ; seulement au niveau « full ».
