@@ -133,3 +133,4 @@ Noter ici chaque choix important (fournisseur de paiement, tarifs, hébergement�
 - 2026-11-28 — Photos des communes : `public/images/villes/<slug>.jpg|jpeg|png|webp|avif`, liste figée au build (next.config.ts) ; sans photo, carte de remplacement. Grille fixe en mouvement réduit, écran bas ou sans JavaScript ; les appareils modestes gardent l'animation (transform/opacity).
 - 2026-12-01 — Déploiement Vercel (préparation): `vercel.json` (Next.js, région `dub1` près de Supabase) ; redirections et en-têtes restent dans `next.config.ts` ; Netlify conservé ; guide `DEPLOIEMENT-VERCEL.md`. Une seule source de configuration pour les deux hébergeurs.
 - 2026-12-01 — Vérification Vercel : aucun changement de code ni de `vercel.json` ; erreurs 500 dues aux variables absentes (reproduit en local) ; `VERIFICATION-VERCEL.md` fait foi.
+- 2026-12-05 : workflow Git (branches, CI GitHub sans secrets, archives retirées du suivi) — voir docs/workflow-git.md.

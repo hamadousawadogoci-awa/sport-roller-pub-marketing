@@ -1,0 +1,32 @@
+name: CI
+
+# Vérifie le code à chaque envoi sur une branche et sur chaque pull request. Ne déploie rien.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifications:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Aucune variable secrète : les tests qui exigent une base de données sont ignorés.
+    # Ne jamais mettre ici l'adresse de la base de production.
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm test

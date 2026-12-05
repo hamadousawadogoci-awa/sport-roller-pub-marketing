@@ -1,8 +1,7 @@
 node_modules/
 .next/
 out/
-.env
-.env.*
+.env*
 !.env.example
 .netlify/
 .DS_Store
@@ -25,3 +24,25 @@ next-env.d.ts
 
 # Vidéos lourdes : conservées en local, jamais publiées via git
 /public/videos/
+
+# Liaison locale avec Vercel
+.vercel/
+
+# Sauvegardes et archives (jamais dans Git ; les migrations .sql restent suivies)
+/docs/archives/
+/backups/
+/sauvegardes/
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.rar
+*.bak
+*.dump
+*.sql.gz
+
+# Vidéos brutes (les versions optimisées .mp4 de public/media/optimise restent suivies)
+*.mov
+*.MOV
+*.avi
+*.mkv
