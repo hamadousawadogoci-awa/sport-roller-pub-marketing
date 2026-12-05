@@ -16,6 +16,7 @@ import SceneScore from "@/components/sections/accueil/SceneScore";
 import SceneServices from "@/components/sections/accueil/SceneServices";
 import SceneTournee from "@/components/sections/accueil/SceneTournee";
 import SceneVitrine from "@/components/sections/accueil/SceneVitrine";
+import WheelImmersion from "@/components/sections/accueil/wheel-immersion/WheelImmersion";
 
 // Prestations et formules lues en base : page régénérée au plus toutes les minutes.
 export const revalidate = 60;
@@ -33,7 +34,7 @@ export default function Page() {
       <Ouverture />
       <ImmersionProvider>
         <SceneDepart />
-        <SectionMorph from="wheel" to="flyer" />
+        <WheelImmersion />
         {/* Vidéo de présentation (export de /motion) : chargée à l'approche */}
         <PresentationVideo />
         <SceneGlisse />

@@ -130,22 +130,25 @@ export default function PresentationVideo() {
         <h2 id="titre-video" className="pv-title font-display uppercase">
           Découvrez-nous en vidéo
         </h2>
-        <div className="pv-frame">
-          <div className="pv-screen">
-            <video
-              ref={videoRef}
-              poster={VIDEO.poster}
-              controls
-              muted
-              loop
-              preload="none"
-              playsInline
-              aria-label="Présentation de Sport Roller Pub Marketing en vidéo (1 min 37, avec voix off)"
-            />
-            <div aria-hidden="true" className="pv-band pv-band--top" />
-            <div aria-hidden="true" className="pv-band pv-band--bottom" />
+        {/* data-rise : maintenue au centre par la scène de la roue pendant le dévoilement */}
+        <div data-rise className="pv-rise">
+          <div className="pv-frame">
+            <div className="pv-screen">
+              <video
+                ref={videoRef}
+                poster={VIDEO.poster}
+                controls
+                muted
+                loop
+                preload="none"
+                playsInline
+                aria-label="Présentation de Sport Roller Pub Marketing en vidéo (1 min 37, avec voix off)"
+              />
+              <div aria-hidden="true" className="pv-band pv-band--top" />
+              <div aria-hidden="true" className="pv-band pv-band--bottom" />
+            </div>
+            <div aria-hidden="true" className="pv-border" />
           </div>
-          <div aria-hidden="true" className="pv-border" />
         </div>
       </div>
     </section>

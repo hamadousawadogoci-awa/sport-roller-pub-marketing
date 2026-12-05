@@ -154,3 +154,6 @@ Noter ici chaque choix important (fournisseur de paiement, tarifs, hébergement�
 - 2026-12-05 : article 3 à 20 000 FCFA (dernier message du client, remplace 15 000) ; articles 3 et 6 masqués avec nom provisoire.
 - 2026-12-05 : icônes en composant SVG (`ShopIcon.tsx`), choisies par le slug ; une photo saisie dans l'admin les remplace.
 - 2026-12-05 : boutique, bandeau de particules (roller, casque, skateboard, trottinette) en canvas 2D sous le titre (`ShopParticles.tsx`) ; animé au niveau « full » seulement, roller fixe sinon, bouton pause.
+- 2026-12-05 : passage hero → vidéo remplacé par « immersion dans la roue » (canvas 2D, 208 triangles, 76 sous 768 px ; `position: sticky`, 200 % d'écran, sans blocage du défilement) ; phrase « Suivez la course ».
+- 2026-12-05 : la section vidéo existante est gardée ; sa carte reste centrée derrière la roue pendant le dévoilement (`data-rise`), puis son agrandissement habituel prend le relais.
+- 2026-12-05 : `SectionMorph` conservé pour les deux autres passages (services → tournée, score → cours) ; seul celui du hero est retiré.

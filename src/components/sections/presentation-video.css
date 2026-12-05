@@ -14,6 +14,11 @@
   font-size: clamp(1.875rem, 5vw, 3rem);
   color: var(--color-text);
 }
+.pv-rise {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
 .pv-frame {
   position: relative;
   width: min(100%, 56rem);
@@ -47,7 +52,6 @@
   height: 100svh;
   justify-content: center;
   padding: 4rem 0 0; /* hauteur de l'en-tête */
-  overflow: hidden;
 }
 .pv[data-cinema] .pv-dim {
   display: block;
