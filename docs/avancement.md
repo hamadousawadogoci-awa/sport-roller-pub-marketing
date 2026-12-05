@@ -95,3 +95,4 @@ Cocher chaque étape une fois validée.
 - 2026-12-05 : transition hero → vidéo refaite (branche feat/transition-v2) ; contrôle visuel Playwright 1440 et 390 px, lite, mouvement réduit, console sans erreur ; tsc et lint OK ; captures locales dans docs/references/captures/transition-v2/. À faire : essai sur un vrai téléphone, Lighthouse mobile sur l'aperçu en ligne.
 - 2026-12-05 : fin de la transition remplacée par la section « Contactez-nous » (roue en fond, boutons Appeler / WhatsApp / Email).
 - 2026-12-05 : décor flottant (flyers, cartes, tickets, feuille à sceau sans texte) autour de la roue ; à vérifier sur un vrai téléphone.
+- 2026-12-05 : mise en production Vercel (v3) du commit c3de36d (accueil, boutique, « Contactez-nous »). Retour arrière : redéploiement dpl_BL1AhuFhYJPbC6BHAwJKA9EyvH9r. Rien poussé sur GitHub.
