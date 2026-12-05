@@ -2,7 +2,7 @@ Originaux fournis par l'entreprise (ne jamais les modifier) : `logo.jpg`, `video
 Versions optimisées générées : `optimise/` (logo WebP/AVIF, logo recadré pour l'en-tête).
 Les vidéos optimisées (MP4 H.264 + image d'aperçu) seront ajoutées dans `optimise/` une fois ffmpeg installé.
 
-`optimise/motion-presentation-360.mp4` : 2,89 Mo, 640×360, 1 min 37, avec son (section vidéo de l’accueil sous 1024 px).
+`optimise/motion-presentation-360.mp4` : 2,89 Mo, 640×360, 1 min 37, avec son (lecteur de la présentation sous 1024 px). Aperçu de la carte : `presentation-apercu.mp4` (7 s, muet) et `presentation-apercu-poster.webp`.
 
 ## Boucles de fond — vidéo 3816 (scène 2 « La Glisse »)
 
