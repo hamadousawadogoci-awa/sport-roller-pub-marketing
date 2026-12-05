@@ -27,6 +27,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx prisma generate
+      # Recrée next-env.d.ts et les types des routes (non suivis par Git)
+      - run: npx next typegen
       - run: npx tsc --noEmit
       - run: npm run lint
       - run: npm test
