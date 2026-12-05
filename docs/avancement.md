@@ -85,3 +85,5 @@ Cocher chaque étape une fois validée.
 | 2026-11-28 | Accueil — visite guidée de la carte | Cartes photo à chaque arrêt, grille en mouvement réduit, 13 photos à fournir dans public/images/villes/. |
 | 2026-12-01 | Vercel — préparation (branche `preparation-vercel`) | `vercel.json` + `DEPLOIEMENT-VERCEL.md` ; tsc, lint, build OK. Rien poussé, DNS inchangé. À faire par le client : offre Pro, import, variables, essai, puis domaine (aujourd’hui sur la page d’attente LWS). |
 | 2026-12-01 | Vercel — vérification | Site en ligne mais variables absentes (500 sur boutique, comptes, paiement). Rien poussé. À faire par le client : variables, redéploiement, test de paiement, puis DNS. |
+- 2026-12-05 : scène 4, photos des communes en pellicule (branche feat/scene4-images-communes).
+- 2026-12-05 : ouverture animée, dossier de références prêt ; en attente : approbation du MCP Playwright, vidéos et references.md.

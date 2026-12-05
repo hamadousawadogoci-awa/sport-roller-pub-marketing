@@ -134,3 +134,8 @@ Noter ici chaque choix important (fournisseur de paiement, tarifs, hébergement�
 - 2026-12-01 — Déploiement Vercel (préparation): `vercel.json` (Next.js, région `dub1` près de Supabase) ; redirections et en-têtes restent dans `next.config.ts` ; Netlify conservé ; guide `DEPLOIEMENT-VERCEL.md`. Une seule source de configuration pour les deux hébergeurs.
 - 2026-12-01 — Vérification Vercel : aucun changement de code ni de `vercel.json` ; erreurs 500 dues aux variables absentes (reproduit en local) ; `VERIFICATION-VERCEL.md` fait foi.
 - 2026-12-05 : workflow Git (branches, CI GitHub sans secrets, archives retirées du suivi) — voir docs/workflow-git.md.
+- 2026-12-05 : paiement réel (PAYMENT_MODE=live) refusé sur Vercel hors Production.
+- 2026-12-05 : MCP de projet (.mcp.json : Vercel, Supabase lecture seule, Playwright) et skills deployer, ajouter-commune, synchroniser-contenu.
+- 2026-12-05 : scène 4, bande de 13 photos sous la carte (src/content/communes-images.ts) ; mouvement auto au niveau « full » seulement, bande manuelle sinon.
+- 2026-12-05 : scène 4, carte « pellicule » (CartePellicule) à la place de la roue ; photos de public/images/services via communes-images.ts ; la carte ne sort plus de la station ; pas de miniatures sous la carte (écran mobile).
+- 2026-12-05 : références d'ouverture dans docs/references/ (locales, ignorées par Git et Vercel) ; .vercelignore créé et reprenant les exclusions sensibles de .gitignore ; .playwright-mcp/ ignoré.
