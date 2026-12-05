@@ -1,7 +1,7 @@
 "use client";
 
 // Scène 1 : la roue en 3D. Elle ne contient AUCUNE timeline : elle lit, à chaque tick GSAP, la rotation
-// et la position de la roue SVG (les mêmes tweens de DepartIntro : compte à rebours, élan au GO, défilement).
+// et la position de la roue SVG (les tweens de DepartScroll, au défilement).
 // La sortie à droite est faite par le DOM (le canvas est dans le même calque « wheel-slide » que le SVG).
 // WCAG 2.2.2 : la petite rotation automatique de début s'éteint toute seule (≤ 4 s après le montage, et
 // jamais au-delà de 7 s après le chargement de la page) ; ensuite la roue ne tourne qu'au défilement.
@@ -20,7 +20,7 @@ const BASE_PITCH = 0.2;
 const SLIDE_YAW = -0.5; // la roue se tourne un peu plus en quittant l'écran
 const AUTO_SPIN_SPEED = 3.5; // rad/s au départ, tombe à 0 en AUTO_SPIN_MS
 const AUTO_SPIN_MS = 4000;
-const AUTO_SPIN_PAGE_LIMIT_MS = 7000; // intro (≈ 2,2 s) + 4,8 s au plus après le chargement de la page
+const AUTO_SPIN_PAGE_LIMIT_MS = 7000; // au plus après le chargement de la page
 const ROTATION_EPSILON = 0.01;
 
 export default function HeroScene({ driver, onReady }: SceneProps) {

@@ -100,20 +100,6 @@ h3 {
   text-shadow: 0 0 8px rgb(57 255 20 / 0.6), 0 0 24px rgb(57 255 20 / 0.3);
 }
 
-/* ---------- Accueil, scène 1 ---------- */
-
-/* Calque néon du H1 : allumé d'emblée si le mouvement est réduit (sans attendre le JS) */
-@media (prefers-reduced-motion: reduce) {
-  [data-h1-glow] {
-    opacity: 1;
-  }
-}
-
-/* Lettres du calque néon pendant l'intro : en ligne, pour garder exactement le retour à la ligne du H1 */
-.h1-char {
-  display: inline !important;
-}
-
 /* Bandeau des communes. Par défaut (sans JS, mouvement réduit, niveau static) : liste fixe qui passe à la ligne. */
 .communes-list {
   display: flex;

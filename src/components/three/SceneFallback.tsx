@@ -1,6 +1,6 @@
 // Repli SVG des scènes 3D, à la taille exacte du canvas (même boîte, donc CLS 0). Composant serveur.
 // Affiché tant que la 3D n'est pas prête, et en permanence en niveau lite / static ou sans WebGL.
-// Le calque « wheel-spin » est animé par les timelines de DepartIntro ; la scène 3D lit sa rotation.
+// Le calque « wheel-spin » est animé par la timeline de DepartScroll ; la scène 3D lit sa rotation.
 const CENTER = 100;
 const HOLE_RING = 40;
 

@@ -10,17 +10,3 @@ if (typeof window !== "undefined") {
 }
 
 export { gsap, ScrollTrigger, useGSAP };
-
-// SplitText et DrawSVG ne servent qu'à l'intro (jouée une fois par session) :
-// ils sont chargés à la demande pour ne pas alourdir le JS initial.
-let introPlugins: Promise<{ SplitText: typeof import("gsap/SplitText").SplitText }> | null = null;
-
-export function loadIntroPlugins() {
-  introPlugins ??= Promise.all([import("gsap/SplitText"), import("gsap/DrawSVGPlugin")]).then(
-    ([{ SplitText }, { DrawSVGPlugin }]) => {
-      gsap.registerPlugin(SplitText, DrawSVGPlugin);
-      return { SplitText };
-    },
-  );
-  return introPlugins;
-}

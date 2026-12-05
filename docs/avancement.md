@@ -87,3 +87,4 @@ Cocher chaque étape une fois validée.
 | 2026-12-01 | Vercel — vérification | Site en ligne mais variables absentes (500 sur boutique, comptes, paiement). Rien poussé. À faire par le client : variables, redéploiement, test de paiement, puis DNS. |
 - 2026-12-05 : scène 4, photos des communes en pellicule (branche feat/scene4-images-communes).
 - 2026-12-05 : ouverture animée, dossier de références prêt ; en attente : approbation du MCP Playwright, vidéos et references.md.
+- 2026-12-05 : ouverture animée « la roue trace le nom » + flyers à la place de l'intro 3-2-1-GO (branche feat/ouverture-animee) ; testée à 360 px en local. À faire : essai sur un vrai téléphone, Lighthouse mobile et LCP sur l'aperçu en ligne.

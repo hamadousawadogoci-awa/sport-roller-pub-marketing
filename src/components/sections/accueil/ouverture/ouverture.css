@@ -1,0 +1,249 @@
+/* Ouverture animée : transform et opacity seulement. Masquée tant que le script n'a pas posé data-state. */
+.ouv {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.ouv[data-state="play"],
+.ouv[data-state="exit"] {
+  display: block;
+  /* Sécurité : disparaît à 3 s même si le script est retardé */
+  animation: ouv-end 0s linear 3s forwards;
+}
+
+.ouv-pane {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  background: var(--color-bg);
+}
+.ouv-pane--top {
+  top: 0;
+  height: 50%;
+  align-items: flex-end;
+  padding-bottom: 2.75rem;
+}
+.ouv-pane--bottom {
+  top: 50%;
+  bottom: 0;
+  align-items: flex-start;
+  padding-top: 2.75rem;
+}
+/* Bords néon, visibles quand la trace s'ouvre */
+.ouv-pane::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--color-neon);
+  box-shadow: 0 0 18px var(--glow-neon);
+  opacity: 0;
+}
+.ouv-pane--top::after {
+  bottom: 0;
+}
+.ouv-pane--bottom::after {
+  top: 0;
+}
+
+.ouv-name {
+  width: min(86vw, 30rem, 58vh);
+}
+
+/* Impression d'un mot : le masque et son contenu glissent en sens opposés */
+.ouv-word {
+  position: relative;
+  overflow: hidden;
+  animation: ouv-wipe 0.3s cubic-bezier(0.16, 1, 0.3, 1) var(--d) both;
+}
+.ouv-word svg {
+  display: block;
+  width: 100%;
+  animation: ouv-unwipe 0.3s cubic-bezier(0.16, 1, 0.3, 1) var(--d) both;
+}
+.ouv-word::after {
+  content: "";
+  position: absolute;
+  inset: 8% 0 8% auto;
+  width: 4px;
+  background: var(--color-neon);
+  /* Tête d'impression : visible uniquement pendant l'impression du mot */
+  opacity: 0;
+  animation: ouv-head 0.3s linear var(--d);
+}
+.ouv-word text {
+  font-family: var(--font-display);
+  font-size: 92px;
+  fill: var(--color-text);
+}
+.ouv-word--neon text {
+  fill: var(--color-neon);
+}
+.ouv-word--neon svg {
+  filter: drop-shadow(0 0 8px var(--glow-neon));
+}
+.ouv-word--poster rect {
+  fill: var(--color-neon);
+}
+.ouv-word--poster text {
+  fill: var(--color-on-neon);
+}
+
+.ouv-road {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+}
+.ouv-trace {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -2px;
+  height: 4px;
+  transform-origin: left;
+  background: linear-gradient(to right, var(--color-neon-dim), var(--color-neon));
+  box-shadow: 0 0 16px var(--glow-neon);
+  animation: ouv-trace 2s linear both;
+}
+.ouv-runner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -2rem;
+  height: 4rem;
+  animation: ouv-run 2s linear both;
+}
+.ouv-wheel {
+  position: absolute;
+  right: 0.5rem;
+  width: 4rem;
+  height: 4rem;
+  stroke: var(--color-neon);
+  filter: drop-shadow(0 0 10px var(--glow-neon));
+  animation: ouv-spin 2s cubic-bezier(0.2, 0.6, 0.3, 1) both;
+}
+.ouv-wheel circle:first-child {
+  fill: var(--color-bg);
+}
+
+.ouv-flyers {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ouv-skip {
+  position: absolute;
+  right: 1rem;
+  bottom: calc(env(safe-area-inset-bottom) + 1rem);
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 1px solid var(--color-neon);
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ouv-skip:hover {
+  background: var(--color-neon);
+  color: var(--color-on-neon);
+}
+
+/* Sortie : la trace s'ouvre comme un masque et découvre la page */
+.ouv[data-state="exit"] .ouv-pane--top {
+  animation: ouv-up 0.65s cubic-bezier(0.7, 0, 0.25, 1) forwards;
+}
+.ouv[data-state="exit"] .ouv-pane--bottom {
+  animation: ouv-down 0.65s cubic-bezier(0.7, 0, 0.25, 1) forwards;
+}
+.ouv[data-state="exit"] .ouv-pane::after {
+  opacity: 1;
+}
+.ouv[data-state="exit"] .ouv-road {
+  animation: ouv-fade 0.25s ease-out forwards;
+}
+
+@keyframes ouv-wipe {
+  from {
+    transform: translateX(-101%);
+  }
+}
+@keyframes ouv-unwipe {
+  from {
+    transform: translateX(101%);
+  }
+}
+/* Élan (0 à 1 s) puis freinage (1 à 2 s) : mêmes valeurs que la fonction roll() du script */
+@keyframes ouv-run {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(-25%);
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+@keyframes ouv-trace {
+  0% {
+    transform: scaleX(0);
+  }
+  50% {
+    transform: scaleX(0.75);
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+@keyframes ouv-spin {
+  to {
+    transform: rotate(1080deg);
+  }
+}
+@keyframes ouv-head {
+  0%,
+  80% {
+    opacity: 1;
+  }
+}
+@keyframes ouv-fade {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ouv-up {
+  to {
+    transform: translateY(-101%);
+  }
+}
+@keyframes ouv-down {
+  to {
+    transform: translateY(101%);
+  }
+}
+@keyframes ouv-end {
+  to {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ouv {
+    display: none !important;
+  }
+}

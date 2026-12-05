@@ -4,10 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import logoHeader from "../../../public/media/optimise/logo-header.png";
 
-type LogoProps = { preload?: boolean; className?: string; neonOutline?: boolean };
+type LogoProps = { preload?: boolean; className?: string };
 
-// `neonOutline` ajoute un contour SVG décoratif (invisible au repos) que l'intro de l'accueil dessine (DrawSVG).
-export default function Logo({ preload = false, className = "", neonOutline = false }: LogoProps) {
+export default function Logo({ preload = false, className = "" }: LogoProps) {
   return (
     <Link
       href="/"
@@ -15,16 +14,6 @@ export default function Logo({ preload = false, className = "", neonOutline = fa
       className={`relative inline-flex shrink-0 rounded-lg bg-white px-2 py-1 ${className}`}
     >
       <Image src={logoHeader} alt="Rollers Sport Pub Marketing" preload={preload} className="h-9 w-auto sm:h-10" sizes="120px" />
-      {neonOutline && (
-        <svg
-          aria-hidden="true"
-          data-logo-outline
-          className="pointer-events-none absolute -left-1 -top-1 h-[calc(100%+8px)] w-[calc(100%+8px)] overflow-visible text-neon opacity-0 [filter:drop-shadow(0_0_5px_var(--glow-neon))]"
-          fill="none"
-        >
-          <rect data-logo-outline-rect x="1" y="1" width="0" height="0" rx="12" stroke="currentColor" strokeWidth="2" />
-        </svg>
-      )}
     </Link>
   );
 }

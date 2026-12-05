@@ -8,6 +8,7 @@ import UniverseSwitcher from "@/components/layout/UniverseSwitcher";
 import PresentationVideo from "@/components/sections/PresentationVideo";
 import SceneArrivee from "@/components/sections/accueil/SceneArrivee";
 import SceneDepart from "@/components/sections/accueil/SceneDepart";
+import Ouverture from "@/components/sections/accueil/ouverture/Ouverture";
 import SceneGlisse from "@/components/sections/accueil/SceneGlisse";
 import SceneCours from "@/components/sections/accueil/SceneCours";
 import SceneScore from "@/components/sections/accueil/SceneScore";
@@ -28,6 +29,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <main>
+      <Ouverture />
       <ImmersionProvider>
         <SceneDepart />
         {/* Vidéo de présentation (export de /motion) : chargée seulement au clic */}
