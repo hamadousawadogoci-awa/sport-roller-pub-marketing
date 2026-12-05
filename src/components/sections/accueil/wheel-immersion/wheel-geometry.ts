@@ -14,8 +14,8 @@ export type Facet = {
   radius: number;
 };
 
-/** Rayon du trou central du moyeu : c'est par là qu'apparaît la vidéo */
-export const HUB_HOLE = 0.2;
+/** Rayon du trou central du moyeu */
+const HUB_HOLE = 0.2;
 const SPOKES = 6;
 
 const polar = (r: number, a: number): Point => [Math.cos(a) * r, Math.sin(a) * r];

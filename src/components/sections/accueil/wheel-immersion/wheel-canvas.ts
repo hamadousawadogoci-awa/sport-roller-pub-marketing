@@ -1,6 +1,6 @@
 // Dessin d'une image de la scène pour une progression de 0 à 1 :
-// triangles dispersés → roue assemblée → allumage → rotation → passage par le moyeu.
-import { buildWheel, HUB_HOLE } from "./wheel-geometry";
+// triangles dispersés → roue assemblée → allumage → rotation → la roue s'agrandit et s'estompe en fond.
+import { buildWheel } from "./wheel-geometry";
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 /** 0 → 1 entre `from` et `to`, départ et arrivée en douceur */
@@ -28,37 +28,24 @@ export function createWheelScene(canvas: HTMLCanvasElement) {
     }
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, width, height);
-    if (p >= 0.995) return;
 
-    // Fond noir : s'installe au début, opaque avant que la vidéo n'arrive derrière
+    // Fond noir : s'installe au début
     context.globalAlpha = phase(p, 0, 0.16);
     context.fillStyle = background;
     context.fillRect(0, 0, width, height);
 
     const cx = width / 2;
     const cy = height / 2;
-    const base = Math.min(width * 0.4, height * 0.3);
-    // La caméra avance : grossissement exponentiel jusqu'à ce que le moyeu dépasse les coins
-    const zoom = phase(p, 0.66, 0.99);
-    const scale = base * Math.pow((Math.hypot(cx, cy) * 1.1) / (base * HUB_HOLE), zoom);
-    const turn = phase(p, 0.5, 0.95) * 0.5;
-
-    // Le centre du moyeu s'ouvre sur la section suivante
-    const open = phase(p, 0.6, 0.7);
-    if (open > 0) {
-      context.globalCompositeOperation = "destination-out";
-      context.globalAlpha = open;
-      context.beginPath();
-      context.arc(cx, cy, scale * HUB_HOLE, 0, Math.PI * 2);
-      context.fill();
-      context.globalCompositeOperation = "source-over";
-    }
+    // Recul de la roue en fond quand le contact apparaît
+    const back = phase(p, 0.5, 0.68);
+    const scale = Math.min(width * 0.46, height * 0.34) * (1 + back * 0.3);
+    const turn = phase(p, 0.4, 1) * 0.6;
 
     context.fillStyle = neon;
     context.strokeStyle = neon;
     context.lineWidth = 1;
     context.lineJoin = "round";
-    const fade = 1 - phase(p, 0.9, 0.99);
+    const fade = 1 - back * 0.75; // assez discret pour garder le texte lisible
     const cos = Math.cos(turn);
     const sin = Math.sin(turn);
     const dust = compact ? 7 : 11;
@@ -96,7 +83,7 @@ export function createWheelScene(canvas: HTMLCanvasElement) {
         else context.lineTo(px, py);
       });
       context.closePath();
-      context.globalAlpha = (0.05 + light * (0.5 - facet.radius * 0.2)) * gather * fade * (1 - zoom * 0.75); // plus transparent de près
+      context.globalAlpha = (0.05 + light * (0.5 - facet.radius * 0.2)) * gather * fade;
       context.fill();
       context.globalAlpha = (facet.alpha + (0.9 - facet.alpha) * gather) * fade;
       context.stroke();

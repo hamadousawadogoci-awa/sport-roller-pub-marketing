@@ -35,6 +35,8 @@ export function whatsappHref(message?: string): string {
 
 export const phoneHref = `tel:${entreprise.phone.e164}`;
 export const emailHref = `mailto:${entreprise.email}`;
+/** Lien e-mail avec objet pré-rempli. */
+export const emailSubjectHref = (subject: string) => `${emailHref}?subject=${encodeURIComponent(subject)}`;
 
 /** Données structurées LocalBusiness (SEO local). */
 export function localBusinessJsonLd(siteUrl: string) {

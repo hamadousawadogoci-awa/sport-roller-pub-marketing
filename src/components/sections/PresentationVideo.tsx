@@ -130,8 +130,7 @@ export default function PresentationVideo() {
         <h2 id="titre-video" className="pv-title font-display uppercase">
           Découvrez-nous en vidéo
         </h2>
-        {/* data-rise : maintenue au centre par la scène de la roue pendant le dévoilement */}
-        <div data-rise className="pv-rise">
+        <div className="pv-rise">
           <div className="pv-frame">
             <div className="pv-screen">
               <video

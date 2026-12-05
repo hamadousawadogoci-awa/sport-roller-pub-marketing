@@ -1,12 +1,14 @@
 "use client";
 
-// « Immersion dans la roue » : passage entre le hero et la vidéo. Scène collée (position: sticky),
-// pilotée par le défilement (jamais bloqué). Lite, mouvement réduit, sans JavaScript : roue fixe et phrase.
+// Section « Contactez-nous » entre le hero et la vidéo : les triangles forment la roue (scène collée,
+// pilotée par le défilement, jamais bloqué), puis le contact apparaît par-dessus.
+// Lite, mouvement réduit, écran bas, sans JavaScript : roue fixe et contact affiché directement.
 import { useRef } from "react";
 import { useImmersion } from "@/components/layout/ImmersionProvider";
 import { getDeviceTier } from "@/lib/device-tier";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { createWheelScene, phase } from "./wheel-canvas";
+import ContactPanel from "./ContactPanel";
+import { createWheelScene } from "./wheel-canvas";
 import { buildWheel } from "./wheel-geometry";
 import "./wheel-immersion.css";
 
@@ -23,15 +25,12 @@ export default function WheelImmersion() {
     () => {
       const root = rootRef.current;
       const canvas = root?.querySelector("canvas");
-      const phrase = root?.querySelector<HTMLElement>(".wi-phrase");
-      if (!root || !canvas || !phrase || getDeviceTier() !== "full") return;
+      if (!root || !canvas || getDeviceTier() !== "full") return;
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add("(prefers-reduced-motion: no-preference) and (min-height: 600px)", () => {
+        root.dataset.armed = "";
         const draw = createWheelScene(canvas);
-        // Section suivante : sa carte est maintenue au centre tant qu'elle n'a pas atteint le haut de l'écran
-        const next = root.nextElementSibling;
-        const rise = next?.querySelector<HTMLElement>("[data-rise]");
         const state = { p: 0 };
         let frame = 0;
         let visible = false;
@@ -40,12 +39,7 @@ export default function WheelImmersion() {
           frame = 0;
           if (!visible || document.hidden) return;
           draw(state.p, time);
-          phrase.style.opacity = String(phase(state.p, 0.28, 0.44) * (1 - phase(state.p, 0.64, 0.72)));
-          if (next && rise) {
-            const offset = next.getBoundingClientRect().top;
-            const hold = offset > 0 && offset < window.innerHeight;
-            rise.style.transform = hold ? `translate3d(0, ${-offset}px, 0)` : "";
-          }
+          root.toggleAttribute("data-shown", state.p >= 0.55);
           frame = requestAnimationFrame(render);
         };
         const wake = () => {
@@ -59,7 +53,6 @@ export default function WheelImmersion() {
         });
         const observer = new IntersectionObserver(([entry]) => {
           visible = Boolean(entry?.isIntersecting);
-          if (!visible && rise) rise.style.transform = "";
           wake();
         });
         observer.observe(root);
@@ -70,8 +63,8 @@ export default function WheelImmersion() {
           observer.disconnect();
           document.removeEventListener("visibilitychange", wake);
           cancelAnimationFrame(frame);
-          if (rise) rise.style.transform = "";
-          phrase.style.opacity = "";
+          delete root.dataset.armed;
+          delete root.dataset.shown;
         };
       });
       return () => mm.revert();
@@ -80,14 +73,14 @@ export default function WheelImmersion() {
   );
 
   return (
-    <div ref={rootRef} className="wi ink-dark">
+    <section ref={rootRef} aria-labelledby="titre-contact" data-no-reveal className="wi ink-dark">
       <div className="wi-stage">
         <canvas aria-hidden="true" />
         <svg aria-hidden="true" className="wi-still" viewBox="-104 -104 208 208" focusable="false">
           <path d={STILL} />
         </svg>
-        <p className="wi-phrase font-display uppercase">Suivez la course</p>
+        <ContactPanel />
       </div>
-    </div>
+    </section>
   );
 }

@@ -157,3 +157,5 @@ Noter ici chaque choix important (fournisseur de paiement, tarifs, hébergement�
 - 2026-12-05 : passage hero → vidéo remplacé par « immersion dans la roue » (canvas 2D, 208 triangles, 76 sous 768 px ; `position: sticky`, 200 % d'écran, sans blocage du défilement) ; phrase « Suivez la course ».
 - 2026-12-05 : la section vidéo existante est gardée ; sa carte reste centrée derrière la roue pendant le dévoilement (`data-rise`), puis son agrandissement habituel prend le relais.
 - 2026-12-05 : `SectionMorph` conservé pour les deux autres passages (services → tournée, score → cours) ; seul celui du hero est retiré.
+- 2026-12-05 : « Suivez la course » et le passage par le moyeu remplacés par la section « Contactez-nous » : la roue s'agrandit et s'estompe en fond ; la vidéo suit normalement (`data-rise` retiré).
+- 2026-12-05 : section contact fixe en lite, mouvement réduit, sans JavaScript et sous 600 px de haut ; icônes partagées avec le bouton flottant (`ContactIcons.tsx`).
