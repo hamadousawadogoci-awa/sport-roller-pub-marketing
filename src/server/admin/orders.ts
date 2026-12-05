@@ -50,7 +50,7 @@ export async function getOrderAdmin(admin: { role: string }, reference: string) 
     where: { reference },
     select: {
       reference: true, kind: true, status: true, contactName: true, contactPhone: true, contactEmail: true,
-      subtotalAmount: true, deliveryFee: true, totalAmount: true, fulfillmentMode: true, deliveryAddress: true,
+      subtotalAmount: true, deliveryFee: true, totalAmount: true, priceToConfirm: true, fulfillmentMode: true, deliveryAddress: true,
       paidAt: true, cancelledAt: true, stockCommittedAt: true, stockRestoredAt: true, createdAt: true,
       zone: { select: { name: true } },
       items: { select: { id: true, label: true, quantity: true, unitPrice: true, lineTotal: true } },

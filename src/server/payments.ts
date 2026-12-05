@@ -179,6 +179,7 @@ type LockedShopOrder = {
   deliveryFee: number | null;
   fulfillmentMode: string | null;
   expiresAt: Date | null;
+  priceToConfirm: boolean;
 };
 
 /** Commande boutique : total relu en base (lignes figées à la commande + livraison), stock revérifié (sans le retirer). */
@@ -186,7 +187,7 @@ async function prepareShopOrder(tx: Tx, req: PayRequest, check: ReturnType<typeo
   const rows = await tx.$queryRaw<LockedShopOrder[]>`
     SELECT "id", "reference", "kind"::text AS "kind", "status"::text AS "status", "profileId"::text AS "profileId",
            "contactName", "contactPhone", "contactEmail", "totalAmount", "deliveryFee",
-           "fulfillmentMode"::text AS "fulfillmentMode", "expiresAt"
+           "fulfillmentMode"::text AS "fulfillmentMode", "expiresAt", "priceToConfirm"
     FROM "orders" WHERE "reference" = ${req.reference} FOR UPDATE`;
   const o = rows[0];
   if (!o || o.kind !== "SHOP") throw new PayError("NOT_FOUND");
@@ -194,19 +195,21 @@ async function prepareShopOrder(tx: Tx, req: PayRequest, check: ReturnType<typeo
   if (o.status === "PAID" || o.status === "FULFILLED") throw new PayError("ALREADY_PAID");
   if (o.status === "CANCELLED") throw new PayError("NOT_PAYABLE", "commande annulée");
   if (o.status === "EXPIRED" || (o.expiresAt && o.expiresAt <= now)) throw new PayError("EXPIRED");
+  // Règle n° 3 : un prix « à partir de » n'est pas payable tant qu'il n'est pas confirmé.
+  if (o.priceToConfirm) throw new PayError("NOT_PAYABLE", "prix à confirmer");
   if (o.fulfillmentMode === "DELIVERY" && o.deliveryFee === null) throw new PayError("NOT_PAYABLE", "frais de livraison à confirmer");
   if (!o.contactEmail) throw new PayError("NOT_PAYABLE", "email manquant");
 
   const lines = await tx.orderItem.findMany({
     where: { orderId: o.id },
-    select: { quantity: true, unitPrice: true, lineTotal: true, variant: { select: { stock: true, isActive: true, product: { select: { isActive: true } } } } },
+    select: { quantity: true, unitPrice: true, lineTotal: true, variant: { select: { stock: true, isActive: true, product: { select: { isActive: true, unlimitedStock: true } } } } },
   });
   if (lines.length === 0) throw new PayError("TECHNICAL", "commande sans ligne");
   let subtotal = 0;
   for (const l of lines) {
     if (l.lineTotal !== l.quantity * l.unitPrice) throw new PayError("TECHNICAL", "ligne incohérente");
     // Règle n° 6 : on ne fait pas payer un article qui ne pourra pas être retiré du stock.
-    if (!l.variant || !l.variant.isActive || !l.variant.product.isActive || l.variant.stock < l.quantity) throw new PayError("OUT_OF_STOCK");
+    if (!l.variant || !l.variant.isActive || !l.variant.product.isActive || (!l.variant.product.unlimitedStock && l.variant.stock < l.quantity)) throw new PayError("OUT_OF_STOCK");
     subtotal += l.lineTotal;
   }
   const amount = subtotal + (o.deliveryFee ?? 0);
@@ -919,12 +922,13 @@ export async function describePayableForProfile(profileId: string, kind: Payable
   if (kind === "order") {
     const o = await db.order.findFirst({
       where: { reference: ref, kind: "SHOP", profileId },
-      select: { status: true, totalAmount: true, deliveryFee: true, fulfillmentMode: true, expiresAt: true },
+      select: { status: true, totalAmount: true, deliveryFee: true, fulfillmentMode: true, expiresAt: true, priceToConfirm: true },
     });
     if (!o) return null;
     const base = { kind, reference: ref, label: `Commande ${ref}`, amount: o.totalAmount };
     if (o.status === "PAID" || o.status === "FULFILLED") return { ...base, state: "PAID" };
     if (o.status !== "PENDING_PAYMENT" || (o.expiresAt && o.expiresAt <= now)) return { ...base, state: "NOT_PAYABLE", reason: "Cette commande a expiré ou a été annulée." };
+    if (o.priceToConfirm) return { ...base, state: "NOT_PAYABLE", reason: "Le prix final doit d'abord être confirmé par notre équipe." };
     if (o.fulfillmentMode === "DELIVERY" && o.deliveryFee === null) {
       return { ...base, state: "NOT_PAYABLE", reason: "Les frais de livraison doivent d'abord être confirmés par notre équipe." };
     }

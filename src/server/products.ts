@@ -2,8 +2,9 @@
 // Seuls les produits actifs ayant au moins une variante active (prix > 0) sont visibles.
 // Le stock exact n'est jamais exposé : `available` est plafonné à 10 (0 = rupture).
 import { db } from "@/lib/db";
-import { displayAvailable } from "@/lib/shop/totals";
+import { AVAILABLE_DISPLAY_CAP, displayAvailable } from "@/lib/shop/totals";
 import type { ShopProduct } from "@/lib/shop/types";
+import { CATEGORY_ORDER } from "@/content/boutique-articles";
 import type { Prisma } from "@/generated/prisma/client";
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -18,6 +19,8 @@ const productSelect = {
   description: true,
   category: true,
   images: true,
+  unlimitedStock: true,
+  priceIsFrom: true,
   variants: {
     where: activeVariants,
     orderBy: [{ price: "asc" }, { sku: "asc" }],
@@ -36,13 +39,14 @@ function toShopProduct(row: ProductRow): ShopProduct {
     category: row.category,
     images: [...row.images],
     priceFrom: Math.min(...row.variants.map((v) => v.price)),
+    priceIsFrom: row.priceIsFrom,
     variants: row.variants.map((v) => ({
       id: v.id,
       sku: v.sku,
       size: v.size,
       color: v.color,
       price: v.price,
-      available: displayAvailable(v.stock),
+      available: displayAvailable(row.unlimitedStock ? AVAILABLE_DISPLAY_CAP : v.stock),
     })),
   };
 }
@@ -68,7 +72,7 @@ export async function getProductBySlug(slug: string): Promise<ShopProduct | null
   return row ? toShopProduct(row) : null;
 }
 
-/** Catégories ayant au moins un produit visible, par ordre alphabétique. */
+/** Catégories ayant au moins un produit visible. */
 export async function listCategories(): Promise<string[]> {
   const rows = await db.product.findMany({
     where: visibleProduct,
@@ -76,5 +80,7 @@ export async function listCategories(): Promise<string[]> {
     select: { category: true },
     orderBy: { category: "asc" },
   });
-  return rows.map((r) => r.category);
+  // Ordre de la boutique ; les catégories ajoutées par l'admin suivent, par ordre alphabétique.
+  const rank = (c: string) => (CATEGORY_ORDER.indexOf(c) + 1 || CATEGORY_ORDER.length + 1);
+  return rows.map((r) => r.category).sort((a, b) => rank(a) - rank(b));
 }

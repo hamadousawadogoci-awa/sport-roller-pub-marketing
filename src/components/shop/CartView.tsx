@@ -122,7 +122,9 @@ export default function CartView({ zones }: { zones: readonly Zone[] }) {
           <PayButton kind="order" reference={done.reference} token={done.payToken} amount={done.totalAmount} />
         ) : (
           <p className="text-sm text-muted">
-            {done.deliveryFeePending
+            {done.priceToConfirm
+              ? "Prix final confirmé par l'équipe avant paiement : nous vous contactons pour choisir le modèle."
+              : done.deliveryFeePending
               ? "Nous vous contactons pour confirmer votre commande et vous indiquer les frais de livraison avant le paiement."
               : "Le paiement en ligne sera disponible très bientôt. En attendant, nous vous contactons pour confirmer votre commande."}
           </p>
@@ -147,6 +149,7 @@ export default function CartView({ zones }: { zones: readonly Zone[] }) {
   }
 
   const delivery = mode === "DELIVERY";
+  const toConfirm = lines.some((l) => l.priceIsFrom);
   const total = subtotal + (delivery && deliveryFee ? deliveryFee : 0);
   const err = (k: string) => (errors[k] ? <p id={`${k}-err`} role="alert" className="mt-1 text-sm text-red-400">{errors[k]}</p> : null);
   const aria = (k: string) => ({ "aria-invalid": errors[k] ? true : undefined, "aria-describedby": errors[k] ? `${k}-err` : undefined });
@@ -161,11 +164,11 @@ export default function CartView({ zones }: { zones: readonly Zone[] }) {
         <ul className="space-y-3">
           {lines.map((l) => (
             <li key={l.variantId} className="flex gap-3 rounded-2xl border border-white/10 bg-surface p-3">
-              <ProductImage src={l.image} alt={l.productName} className="size-20 shrink-0 rounded-xl" />
+              <ProductImage src={l.image} slug={l.productSlug} alt={l.productName} className="size-20 shrink-0 rounded-xl" />
               <div className="min-w-0 flex-1">
                 <Link href={`/boutique/${l.productSlug}`} className="font-semibold hover:text-neon">{l.productName}</Link>
                 <p className="text-sm text-muted">{[l.size, l.color].filter(Boolean).join(" · ")}</p>
-                <p className="mt-1 text-sm">{formatFCFA(l.unitPrice)}</p>
+                <p className="mt-1 text-sm">{l.priceIsFrom ? "À partir de " : ""}{formatFCFA(l.unitPrice)}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-3">
                   <label className="sr-only" htmlFor={`q-${l.variantId}`}>Quantité de {l.label}</label>
                   <input
@@ -252,10 +255,11 @@ export default function CartView({ zones }: { zones: readonly Zone[] }) {
             </div>
           ) : null}
           <div className="flex justify-between text-base font-semibold">
-            <dt>Total{delivery && deliveryFee === null ? " (hors livraison)" : ""}</dt>
+            <dt>{toConfirm ? "Total estimé" : "Total"}{delivery && deliveryFee === null ? " (hors livraison)" : ""}</dt>
             <dd>{formatFCFA(total)}</dd>
           </div>
         </dl>
+        {toConfirm ? <p className="text-sm text-muted">Prix final confirmé par l&apos;équipe avant paiement (il dépend du modèle).</p> : null}
         <Button type="submit" size="lg" disabled={pending || loading || lines.length === 0} className="w-full">
           {pending ? "Envoi…" : "Valider la commande"}
         </Button>

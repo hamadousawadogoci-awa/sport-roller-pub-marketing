@@ -18,7 +18,7 @@ export default async function Page() {
           {products.map((p) => {
             const active = p.variants.filter((v) => v.isActive);
             const stock = active.reduce((n, v) => n + v.stock, 0);
-            const low = active.some((v) => v.stock <= LOW_STOCK);
+            const low = !p.unlimitedStock && active.some((v) => v.stock <= LOW_STOCK);
             const from = active.length ? Math.min(...active.map((v) => v.price)) : null;
             return (
               <li key={p.id}>
@@ -30,7 +30,7 @@ export default async function Page() {
                     {low && active.length > 0 && <StatusPill label="Stock bas" tone="bad" />}
                   </div>
                   <p className="text-sm text-muted">
-                    {p.category} · {active.length} variante{active.length > 1 ? "s" : ""} · stock {stock}
+                    {p.category} · {active.length} variante{active.length > 1 ? "s" : ""} · {p.unlimitedStock ? "stock illimité" : `stock ${stock}`}
                     {from !== null && ` · à partir de ${formatFCFA(from)}`}
                   </p>
                 </Link>

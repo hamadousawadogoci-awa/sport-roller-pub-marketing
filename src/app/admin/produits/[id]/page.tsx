@@ -31,7 +31,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 <span className="font-semibold">{v.sku}</span>
                 <span className="text-sm text-muted">{[v.size, v.color].filter(Boolean).join(" · ") || "Sans taille ni couleur"}</span>
                 <span className="text-neon">{formatFCFA(v.price)}</span>
-                <StatusPill label={`Stock : ${v.stock}`} tone={v.stock === 0 ? "bad" : v.stock <= LOW_STOCK ? "warn" : "ok"} />
+                {product.unlimitedStock
+                  ? <StatusPill label="Stock illimité" tone="ok" />
+                  : <StatusPill label={`Stock : ${v.stock}`} tone={v.stock === 0 ? "bad" : v.stock <= LOW_STOCK ? "warn" : "ok"} />}
                 {!v.isActive && <StatusPill label="Désactivée" />}
               </div>
 

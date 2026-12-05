@@ -50,7 +50,7 @@ export async function createOrder(input: unknown): Promise<CreateOrderResult> {
   // Paiement en ligne (étape 8) : seulement si l'agrégateur est configuré et le total définitif (livraison chiffrée).
   // Sans compte, il faut PAYMENT_LINK_SECRET pour signer le lien de paiement.
   const secret = paymentLinkSecret();
-  const onlinePayment = isOnlinePaymentEnabled() && !result.deliveryFeePending && (Boolean(profile) || Boolean(secret));
+  const onlinePayment = isOnlinePaymentEnabled() && !result.deliveryFeePending && !result.priceToConfirm && (Boolean(profile) || Boolean(secret));
   return {
     ok: true,
     reference: result.reference,
@@ -60,6 +60,7 @@ export async function createOrder(input: unknown): Promise<CreateOrderResult> {
     totalAmount: result.totalAmount,
     deliveryFeePending: result.deliveryFeePending,
     expiresAt: result.expiresAt,
+    priceToConfirm: result.priceToConfirm,
     summary: result.summary,
     onlinePayment,
     ...(onlinePayment && !profile && secret ? { payToken: createPayToken("order", result.reference, secret) } : {}),

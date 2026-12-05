@@ -12,7 +12,7 @@ function label(v: ShopVariant) {
   return [v.size, v.color].filter(Boolean).join(" · ") || "Standard";
 }
 
-export default function VariantSelector({ variants }: { variants: readonly ShopVariant[] }) {
+export default function VariantSelector({ variants, priceIsFrom = false }: { variants: readonly ShopVariant[]; priceIsFrom?: boolean }) {
   const firstAvailable = variants.find((v) => v.available > 0) ?? variants[0];
   const [id, setId] = useState(firstAvailable?.id ?? "");
   const [qty, setQty] = useState(1);
@@ -25,7 +25,8 @@ export default function VariantSelector({ variants }: { variants: readonly ShopV
 
   return (
     <div className="space-y-5">
-      <p className="text-2xl font-semibold">{formatFCFA(v.price)}</p>
+      <p className="text-2xl font-semibold">{priceIsFrom ? "À partir de " : ""}{formatFCFA(v.price)}</p>
+      {priceIsFrom ? <p className="text-sm text-muted">Prix final confirmé par l&apos;équipe avant paiement (il dépend du modèle).</p> : null}
       {variants.length > 1 ? (
         <fieldset>
           <legend className="text-sm font-semibold">Taille / couleur</legend>

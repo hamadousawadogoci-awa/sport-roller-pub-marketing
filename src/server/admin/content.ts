@@ -140,7 +140,7 @@ export async function getDashboardCounts(admin: { role: string }) {
     db.contactRequest.count({ where: { status: "NEW" } }),
     db.courseSession.count({ where: { status: "SCHEDULED", startsAt: { gte: now } } }),
     db.booking.count({ where: { status: "PENDING_PAYMENT" } }),
-    db.productVariant.count({ where: { isActive: true, stock: { lte: 3 }, product: { isActive: true } } }),
+    db.productVariant.count({ where: { isActive: true, stock: { lte: 3 }, product: { isActive: true, unlimitedStock: false } } }),
     db.profile.count(),
   ]);
   return { quotesToPrice, ordersToHandle, paymentsPending, contactsNew, upcomingSessions, bookingsPending, lowStock, clients };

@@ -53,8 +53,9 @@ export default async function Page({ params }: { params: Promise<{ reference: st
           </ul>
         )}
         <p className="mt-3 text-right text-lg">
-          Total : <strong className="text-neon">{formatFCFA(o.totalAmount)}</strong>
+          {o.priceToConfirm ? "Total estimé" : "Total"} : <strong className="text-neon">{formatFCFA(o.totalAmount)}</strong>
         </p>
+        {o.priceToConfirm && <p className="mt-2 text-sm text-muted">Prix « à partir de » : à confirmer avec le client. Pas de paiement en ligne pour cette commande.</p>}
       </Panel>
 
       <Panel title="Paiements" id="paiements">

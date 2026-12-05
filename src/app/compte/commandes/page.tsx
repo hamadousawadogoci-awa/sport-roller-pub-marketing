@@ -42,7 +42,8 @@ export default async function Page() {
                 ))}
               </ul>
               <p className="mt-3 text-right font-semibold">
-                Total : {formatFCFA(o.totalAmount)}
+                {o.priceToConfirm ? "Total estimé" : "Total"} : {formatFCFA(o.totalAmount)}
+                {o.priceToConfirm ? <span className="block text-sm font-normal text-muted">Prix final à confirmer par notre équipe</span> : null}
                 {o.deliveryFeePending ? <span className="block text-sm font-normal text-muted">Livraison à confirmer</span> : null}
               </p>
             </li>

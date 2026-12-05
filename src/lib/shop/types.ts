@@ -24,6 +24,8 @@ export type ShopProduct = {
   category: string;
   images: string[];
   priceFrom: number;
+  /** Prix de départ : affiché « À partir de » */
+  priceIsFrom: boolean;
   variants: ShopVariant[];
 };
 
@@ -40,6 +42,7 @@ export type CartLine = {
   image: string | null;
   /** Prix lu en base (FCFA) */
   unitPrice: number;
+  priceIsFrom: boolean;
   /** Quantité retenue (ramenée au stock disponible si besoin) */
   quantity: number;
   lineTotal: number;
@@ -107,8 +110,9 @@ export type CreateOrderResult =
       /** Total à payer (FCFA), hors livraison si deliveryFeePending */
       totalAmount: number;
       deliveryFeePending: boolean;
-      /** Fin du délai de paiement (ISO 8601) */
-      expiresAt: string;
+      /** Fin du délai de paiement (ISO 8601) ; null = prix à confirmer, pas de délai */
+      expiresAt: string | null;
+      priceToConfirm: boolean;
       summary: OrderSummary;
       /** Paiement en ligne proposé (agrégateur configuré et montant définitif). */
       onlinePayment?: boolean;
@@ -153,6 +157,7 @@ export type ClientOrder = {
   subtotal: number;
   deliveryFee: number | null;
   deliveryFeePending: boolean;
+  priceToConfirm: boolean;
   totalAmount: number;
   currency: "XOF";
   items: ClientOrderItem[];

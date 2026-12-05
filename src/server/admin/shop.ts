@@ -13,7 +13,7 @@ export async function listProductsAdmin(admin: { role: string }) {
   return db.product.findMany({
     orderBy: [{ isActive: "desc" }, { name: "asc" }],
     select: {
-      id: true, name: true, slug: true, category: true, isActive: true,
+      id: true, name: true, slug: true, category: true, isActive: true, unlimitedStock: true,
       variants: { select: { id: true, price: true, stock: true, isActive: true } },
     },
   });

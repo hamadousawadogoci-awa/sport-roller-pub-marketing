@@ -40,6 +40,7 @@ export function companyOrderEmail(data: OrderSummaryInput, reference: string, si
       ...itemsBlock(data),
       "",
       "Le stock n'est retiré qu'à la confirmation du paiement.",
+      ...(data.priceToConfirm ? ["Prix « à partir de » : confirmez le prix final au client. Aucun paiement en ligne n'est proposé."] : []),
       ...(data.deliveryFeePending ? ["Frais de livraison à chiffrer et à communiquer au client."] : []),
       "Le client a accepté d'être recontacté.",
       ...(siteUrl ? [`Tableau de bord : ${siteUrl.replace(/\/+$/, "")}/admin`] : []),
@@ -62,7 +63,9 @@ export function clientOrderEmail(
       greeting(data.contactName),
       "",
       `Nous avons bien reçu votre commande. Votre référence : ${reference}.`,
-      `Elle sera confirmée dès réception du paiement${data.expiresAt ? `, à effectuer avant le ${formatDateTime(data.expiresAt)} (sinon elle est annulée automatiquement)` : ""}.`,
+      data.priceToConfirm
+        ? "Le prix final dépend du modèle : notre équipe vous le confirme avant tout paiement."
+        : `Elle sera confirmée dès réception du paiement${data.expiresAt ? `, à effectuer avant le ${formatDateTime(data.expiresAt)} (sinon elle est annulée automatiquement)` : ""}.`,
       "",
       "Articles :",
       ...itemsBlock(data),

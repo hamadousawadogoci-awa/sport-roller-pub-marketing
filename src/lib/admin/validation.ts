@@ -280,6 +280,8 @@ export const productSchema = z.object({
     z.array(imageRef).max(8, "8 images maximum."),
   ),
   isActive: checkbox,
+  unlimitedStock: checkbox,
+  priceIsFrom: checkbox,
 });
 
 export const variantSchema = z.object({

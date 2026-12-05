@@ -149,3 +149,7 @@ Noter ici chaque choix important (fournisseur de paiement, tarifs, hébergement�
 - 2026-12-05 : passages lumineux (canvas 2D, sans bibliothèque) à 3 endroits : hero → vidéo, services → tournée, score → cours.
 - 2026-12-05 : section vidéo « Découvrez-nous en vidéo » épinglée (GSAP) ; lecture auto muette en boucle (niveau « full »), commandes natives pour le son et la pause ; mobile = nouveau fichier 360p, originaux intacts. La vidéo de fond de « La glisse » était déjà conforme : inchangée.
 - 2026-12-05 : un style par type d'apparition : titres = masque clip-path, cartes = glissement, bande = ouverture ; seulement au niveau « full ».
+- 2026-12-05 : boutique, stock illimité et « à partir de » sont deux cases du produit (`unlimitedStock`, `priceIsFrom`, modifiables dans l'admin) ; migration `20261205000000_unlimited_stock` (ajouts seulement) ; articles ajoutés par `npm run db:seed:boutique` (non destructif).
+- 2026-12-05 : commande contenant un article « à partir de » = enregistrée sans paiement en ligne ni expiration, prix final confirmé par l'équipe (validé par le client).
+- 2026-12-05 : article 3 à 20 000 FCFA (dernier message du client, remplace 15 000) ; articles 3 et 6 masqués avec nom provisoire.
+- 2026-12-05 : icônes en composant SVG (`ShopIcon.tsx`), choisies par le slug ; une photo saisie dans l'admin les remplace.

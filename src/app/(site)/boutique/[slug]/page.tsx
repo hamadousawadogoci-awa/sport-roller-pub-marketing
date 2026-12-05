@@ -38,8 +38,10 @@ export default async function Page({ params }: Props) {
           name: p.name,
           description: p.description,
           category: p.category,
-          image: p.images,
-          offers: p.variants.map((v) => ({
+          ...(p.images.length ? { image: p.images } : {}),
+          offers: p.priceIsFrom
+            ? { "@type": "AggregateOffer", lowPrice: p.priceFrom, priceCurrency: "XOF", offerCount: p.variants.length }
+            : p.variants.map((v) => ({
             "@type": "Offer",
             sku: v.sku,
             price: v.price,
@@ -52,13 +54,13 @@ export default async function Page({ params }: Props) {
         <Link href="/boutique" className="hover:text-neon">Boutique</Link> / {p.name}
       </nav>
       <div className="grid gap-8 md:grid-cols-2">
-        <ProductGallery images={p.images} name={p.name} />
+        <ProductGallery images={p.images} name={p.name} slug={p.slug} />
         <div>
           <p className="text-xs uppercase tracking-wide text-muted">{p.category}</p>
           <RevealTitle as="h1" hero className="mt-1 font-display text-4xl tracking-wide sm:text-5xl">{p.name}</RevealTitle>
           <p className="mt-4 whitespace-pre-line text-muted">{p.description}</p>
           <div className="mt-6">
-            <VariantSelector variants={p.variants} />
+            <VariantSelector variants={p.variants} priceIsFrom={p.priceIsFrom} />
           </div>
         </div>
       </div>

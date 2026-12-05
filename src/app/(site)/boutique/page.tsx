@@ -8,9 +8,9 @@ import { whatsappHref } from "@/content/contact";
 import { listCategories, listProducts } from "@/server/products";
 
 export const metadata: Metadata = {
-  title: "Boutique de rollers et équipements à Abidjan",
+  title: "Boutique de rollers, skate et trottinettes à Abidjan",
   description:
-    "Rollers, protections, casques, roues et pièces : la boutique de SPORT ROLLER PUB MARKETING à Abidjan. Retrait à Cocody ou livraison.",
+    "Rollers, protections, packs, skateboards, trottinettes et accessoires : la boutique de SPORT ROLLER PUB MARKETING à Abidjan. Retrait à Cocody ou livraison.",
   alternates: { canonical: "/boutique" },
 };
 
@@ -28,7 +28,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
       <PageHero
         eyebrow="Boutique"
         title="Le matériel pour rouler"
-        lead="Rollers, protections, casques, roues et pièces. Retrait à Cocody ou livraison."
+        lead="Rollers, protections, packs, skateboards, trottinettes et accessoires. Retrait à Cocody ou livraison."
         actions={[]}
       />
       <Container as="section" className="py-10">

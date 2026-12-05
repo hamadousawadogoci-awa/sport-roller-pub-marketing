@@ -107,7 +107,7 @@ type VariantRow = {
   price: number;
   stock: number;
   isActive: boolean;
-  product: { slug: string; name: string; images: string[]; isActive: boolean };
+  product: { slug: string; name: string; images: string[]; isActive: boolean; unlimitedStock: boolean; priceIsFrom: boolean };
 };
 
 async function loadVariants(client: DbClient, ids: readonly string[]): Promise<Map<string, VariantRow>> {
@@ -120,7 +120,7 @@ async function loadVariants(client: DbClient, ids: readonly string[]): Promise<M
       price: true,
       stock: true,
       isActive: true,
-      product: { select: { slug: true, name: true, images: true, isActive: true } },
+      product: { select: { slug: true, name: true, images: true, isActive: true, unlimitedStock: true, priceIsFrom: true } },
     },
   });
   return new Map(rows.map((r) => [r.id, r]));
@@ -133,6 +133,8 @@ function isSellable(v: VariantRow): boolean {
 
 const labelOf = (v: VariantRow) => variantLabel(v.product.name, v.size, v.color);
 const maxQuantityOf = (stock: number) => Math.max(0, Math.min(stock, CART_LIMITS.maxQuantity));
+/** Stock utilisable : sans limite pour un article « stock illimité ». */
+const stockOf = (v: VariantRow) => (v.product.unlimitedStock ? Number.MAX_SAFE_INTEGER : v.stock);
 
 // ─── Panier recalculé ───────────────────────────────────────────────────────
 
@@ -166,7 +168,7 @@ export async function priceCartItems(input: unknown, opts: { deliveryFee?: numbe
         continue;
       }
       const label = labelOf(v);
-      const max = maxQuantityOf(v.stock);
+      const max = maxQuantityOf(stockOf(v));
       if (max === 0) {
         issues.push({ variantId: v.id, kind: "OUT_OF_STOCK", label, requested: item.quantity, quantity: 0, message: `« ${label} » est en rupture de stock : article retiré du panier.` });
         continue;
@@ -191,6 +193,7 @@ export async function priceCartItems(input: unknown, opts: { deliveryFee?: numbe
         color: v.color,
         image: v.product.images[0] ?? null,
         unitPrice: v.price,
+        priceIsFrom: v.product.priceIsFrom,
         quantity,
         lineTotal: v.price * quantity,
         maxQuantity: max,
@@ -308,6 +311,7 @@ export async function submitOrderRequest(input: unknown, ctx: OrderRequestContex
       const variants = await loadVariants(tx, data.items.map((i) => i.variantId));
       const problems: OutOfStockItem[] = [];
       const priced: { variantId: string; label: string; unitPrice: number; quantity: number }[] = [];
+      let priceToConfirm = false;
       for (const item of data.items) {
         const v = variants.get(item.variantId);
         if (!v || !isSellable(v)) {
@@ -322,10 +326,10 @@ export async function submitOrderRequest(input: unknown, ctx: OrderRequestContex
           continue;
         }
         const label = labelOf(v);
-        if (v.stock <= 0) {
+        if (stockOf(v) <= 0) {
           problems.push({ variantId: v.id, label, requested: item.quantity, available: 0, reason: "OUT_OF_STOCK", message: `« ${label} » est en rupture de stock.` });
-        } else if (v.stock < item.quantity) {
-          const available = maxQuantityOf(v.stock);
+        } else if (stockOf(v) < item.quantity) {
+          const available = maxQuantityOf(stockOf(v));
           problems.push({
             variantId: v.id,
             label,
@@ -335,6 +339,7 @@ export async function submitOrderRequest(input: unknown, ctx: OrderRequestContex
             message: `« ${label} » : il n'en reste que ${available}.`,
           });
         } else {
+          priceToConfirm ||= v.product.priceIsFrom;
           priced.push({ variantId: v.id, label, unitPrice: v.price, quantity: item.quantity });
         }
       }
@@ -369,10 +374,12 @@ export async function submitOrderRequest(input: unknown, ctx: OrderRequestContex
           deliveryFee: totals.deliveryFee,
           totalAmount: totals.totalAmount,
           currency: "XOF",
+          priceToConfirm,
           fulfillmentMode: data.fulfillmentMode,
           deliveryAddress: isDelivery ? (data.address ?? null) : null,
           zoneId: zone?.id ?? null,
-          expiresAt,
+          // Prix à confirmer : pas de délai de paiement (la commande attend la réponse de l'entreprise).
+          expiresAt: priceToConfirm ? null : expiresAt,
           items: {
             create: priced.map((p, i) => ({
               productVariantId: p.variantId,
@@ -398,7 +405,8 @@ export async function submitOrderRequest(input: unknown, ctx: OrderRequestContex
         deliveryFee: totals.deliveryFee,
         deliveryFeePending: totals.deliveryFeePending,
         totalAmount: totals.totalAmount,
-        expiresAt,
+        priceToConfirm,
+        expiresAt: priceToConfirm ? null : expiresAt,
       };
       const meta = { type: "order", id: order.id, reference };
       const company = companyOrderEmail(summaryInput, reference, ctx.siteUrl);
@@ -443,7 +451,8 @@ export async function submitOrderRequest(input: unknown, ctx: OrderRequestContex
       deliveryFee: created.totals.deliveryFee,
       totalAmount: created.totals.totalAmount,
       deliveryFeePending: created.totals.deliveryFeePending,
-      expiresAt: expiresAt.toISOString(),
+      expiresAt: created.summaryInput.priceToConfirm ? null : expiresAt.toISOString(),
+      priceToConfirm: Boolean(created.summaryInput.priceToConfirm),
       summary: buildOrderSummary(created.summaryInput, created.reference),
       notificationIds: created.notificationIds,
     };
@@ -491,7 +500,10 @@ function orderLines(tx: Tx, orderId: string) {
   return tx.orderItem.findMany({
     where: { orderId },
     orderBy: [{ productVariantId: "asc" }, { id: "asc" }],
-    select: { id: true, productVariantId: true, label: true, quantity: true, unitPrice: true, lineTotal: true },
+    select: {
+      id: true, productVariantId: true, label: true, quantity: true, unitPrice: true, lineTotal: true, stockSkipped: true,
+      variant: { select: { product: { select: { unlimitedStock: true } } } },
+    },
   });
 }
 
@@ -542,6 +554,11 @@ export async function confirmOrderPayment(orderId: string, opts: { now?: Date } 
         if (!line.productVariantId) {
           // Variante supprimée depuis la commande : impossible de livrer cet article.
           if (order.kind === "SHOP") shortages.push({ variantId: null, label: line.label, quantity: line.quantity });
+          continue;
+        }
+        // Stock illimité : rien à retirer ; on le note pour ne rien « remettre » en cas d'annulation.
+        if (line.variant?.product.unlimitedStock) {
+          await tx.orderItem.update({ where: { id: line.id }, data: { stockSkipped: true } });
           continue;
         }
         const updated = await tx.$executeRaw`
@@ -631,7 +648,7 @@ export async function restockOrder(orderId: string, opts: { now?: Date } = {}): 
     if (order.stockCommittedAt) {
       for (const line of await orderLines(tx, order.id)) {
         // Variante supprimée entre-temps : rien à remettre.
-        if (!line.productVariantId) continue;
+        if (!line.productVariantId || line.stockSkipped) continue;
         await tx.$executeRaw`
           UPDATE "product_variants" SET "stock" = "stock" + ${line.quantity}::int, "updatedAt" = now()
           WHERE "id" = ${line.productVariantId}`;

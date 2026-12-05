@@ -21,6 +21,7 @@ const clientSelect = {
   subtotalAmount: true,
   deliveryFee: true,
   totalAmount: true,
+  priceToConfirm: true,
   zone: { select: { name: true } },
   items: {
     orderBy: { id: "asc" },
@@ -46,6 +47,7 @@ function toClientOrder(row: ClientRow): ClientOrder {
     subtotal: row.subtotalAmount ?? row.totalAmount,
     deliveryFee: row.deliveryFee,
     deliveryFeePending: mode === "DELIVERY" && row.deliveryFee === null,
+    priceToConfirm: row.priceToConfirm,
     totalAmount: row.totalAmount,
     currency: "XOF",
     items: row.items.map((i) => ({

@@ -338,6 +338,8 @@ model Order {
   /// Total en FCFA, toujours recalculé côté serveur
   totalAmount      Int
   currency         String           @default("XOF")
+  /// Boutique : au moins un article « à partir de » ; le total est indicatif et non payable en ligne
+  priceToConfirm   Boolean          @default(false)
   quoteId          String?          @unique
   fulfillmentMode  FulfillmentMode?
   deliveryAddress  String?
@@ -377,6 +379,8 @@ model OrderItem {
   quantity         Int
   unitPrice        Int
   lineTotal        Int
+  /// Paiement confirmé sans retrait de stock (article illimité) : rien à remettre en cas d'annulation
+  stockSkipped     Boolean @default(false)
 
   order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
   variant ProductVariant? @relation(fields: [productVariantId], references: [id], onDelete: SetNull)
@@ -573,6 +577,10 @@ model Product {
   category    String
   images      String[]
   isActive    Boolean  @default(true)
+  /// Quantités illimitées : le stock des variantes est ignoré (ni contrôle ni décrément)
+  unlimitedStock Boolean @default(false)
+  /// Prix de départ (« À partir de ») : prix final confirmé par l'entreprise, pas de paiement en ligne
+  priceIsFrom    Boolean @default(false)
   createdAt   DateTime @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime @default(now()) @updatedAt @db.Timestamptz(3)
 

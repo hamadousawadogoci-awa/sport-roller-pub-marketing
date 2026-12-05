@@ -3,11 +3,11 @@
 import { useState } from "react";
 import ProductImage from "./ProductImage";
 
-export default function ProductGallery({ images, name }: { images: readonly string[]; name: string }) {
+export default function ProductGallery({ images, name, slug }: { images: readonly string[]; name: string; slug: string }) {
   const [i, setI] = useState(0);
   return (
     <div>
-      <ProductImage src={images[i]} alt={name} className="aspect-square w-full rounded-2xl border border-white/10" />
+      <ProductImage src={images[i]} slug={slug} alt={name} className="aspect-square w-full rounded-2xl border border-white/10" />
       {images.length > 1 ? (
         <ul className="mt-3 flex gap-2 overflow-x-auto">
           {images.map((src, idx) => (
@@ -19,7 +19,7 @@ export default function ProductGallery({ images, name }: { images: readonly stri
                 aria-current={idx === i}
                 className={`block size-16 overflow-hidden rounded-lg border ${idx === i ? "border-neon" : "border-white/15"}`}
               >
-                <ProductImage src={src} alt="" className="size-full" />
+                <ProductImage src={src} slug={slug} alt="" className="size-full" />
               </button>
             </li>
           ))}

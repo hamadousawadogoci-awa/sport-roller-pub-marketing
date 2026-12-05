@@ -21,6 +21,8 @@ export type OrderSummaryInput = {
   deliveryFee: number | null;
   deliveryFeePending: boolean;
   totalAmount: number;
+  /** Au moins un article « à partir de » : total indicatif */
+  priceToConfirm?: boolean;
   expiresAt?: Date | string | null;
 };
 
@@ -51,8 +53,9 @@ export function deliveryFeeText(input: Pick<OrderSummaryInput, "fulfillmentMode"
   return input.deliveryFee === null ? DELIVERY_FEE_PENDING_TEXT : formatFCFA(input.deliveryFee);
 }
 
-export function totalText(input: Pick<OrderSummaryInput, "totalAmount" | "deliveryFeePending">): string {
-  return input.deliveryFeePending ? `${formatFCFA(input.totalAmount)} hors livraison` : formatFCFA(input.totalAmount);
+export function totalText(input: Pick<OrderSummaryInput, "totalAmount" | "deliveryFeePending" | "priceToConfirm">): string {
+  const amount = input.deliveryFeePending ? `${formatFCFA(input.totalAmount)} hors livraison` : formatFCFA(input.totalAmount);
+  return input.priceToConfirm ? `à partir de ${amount} (prix final à confirmer selon le modèle)` : amount;
 }
 
 export function buildOrderSummaryLines(data: OrderSummaryInput, reference?: string | null): SummaryLine[] {
