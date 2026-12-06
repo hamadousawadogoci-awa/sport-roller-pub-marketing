@@ -2,8 +2,6 @@
 // qu'ajouter l'effet au défilement.
 import CommunesMarquee from "./CommunesMarquee";
 import DepartScroll from "./DepartScroll";
-import { DEPART_PHOTO } from "./depart-photo";
-import ScrollImage from "@/components/scroll-image/ScrollImage";
 import HeroMotion from "./hero/HeroMotion";
 import "./hero/hero.css";
 import WheelIllustration from "./WheelIllustration";
@@ -62,16 +60,6 @@ export default function SceneDepart() {
               ou suivez la course <span aria-hidden="true">↓</span>
             </a>
           </p>
-        </div>
-
-        {/* Photo qui avance au défilement (lecteur réutilisable). Mobile et tablette : entre les boutons et la roue.
-            Ordinateur : hors du flux, colonne de droite devant la roue, qui garde sa place (hauteur de section inchangée). */}
-        <div className="mx-auto mt-8 max-w-md lg:absolute lg:right-24 lg:top-10 lg:z-10 lg:mx-0 lg:mt-0 lg:w-[20rem]">
-          <ScrollImage
-            {...DEPART_PHOTO}
-            priority
-            className="aspect-[4/5] rounded-3xl border border-neon/30 shadow-[0_0_40px_var(--glow-neon-soft)]"
-          />
         </div>
 
         <WheelIllustration />
