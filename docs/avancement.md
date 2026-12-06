@@ -96,3 +96,4 @@ Cocher chaque étape une fois validée.
 - 2026-12-05 : fin de la transition remplacée par la section « Contactez-nous » (roue en fond, boutons Appeler / WhatsApp / Email).
 - 2026-12-05 : décor flottant (flyers, cartes, tickets, feuille à sceau sans texte) autour de la roue ; à vérifier sur un vrai téléphone.
 - 2026-12-05 : mise en production Vercel (v3) du commit c3de36d (accueil, boutique, « Contactez-nous »). Retour arrière : redéploiement dpl_BL1AhuFhYJPbC6BHAwJKA9EyvH9r. Rien poussé sur GitHub.
+- 2026-12-06 : Départ — photo qui avance au défilement (branche `motion-depart`, non fusionnée, non poussée) ; tsc, lint, build, 6 tests purs OK ; contrôlé à 390 et 1440 px (lite, full, mouvement réduit), 0 erreur console ; captures dans docs/references/captures/motion-depart/. À faire : essai sur un vrai téléphone, Lighthouse mobile et LCP sur un aperçu en ligne (la photo est maintenant l'élément LCP), décision sur la photo devant la roue sur ordinateur.
