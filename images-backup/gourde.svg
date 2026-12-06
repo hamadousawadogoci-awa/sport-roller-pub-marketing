@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Gourde">
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#39FF14" stop-opacity=".22"/><stop offset="1" stop-color="#39FF14" stop-opacity="0"/></radialGradient>
+    <linearGradient id="corps" x1="0" x2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset=".5" stop-color="#262626"/><stop offset="1" stop-color="#111"/></linearGradient>
+    <filter id="lueur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="512" height="512" fill="#050505"/>
+  <circle cx="256" cy="270" r="220" fill="url(#halo)"/>
+  <g filter="url(#lueur)" stroke="#39FF14" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="218" y="62" width="76" height="46" rx="10" fill="#111"/>
+    <path d="M294 78 q46 4 40 44" fill="none"/>
+    <path d="M226 108 h60 v26 q50 22 50 80 v196 q0 40 -40 40 h-80 q-40 0 -40 -40 v-196 q0 -58 50 -80 z" fill="url(#corps)"/>
+    <path d="M176 250 h160 M176 300 h160" stroke="#00E676" stroke-width="6"/>
+  </g>
+  <path d="M206 236 v150" stroke="#F5F5F5" stroke-opacity=".25" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="256" cy="355" r="30" fill="none" stroke="#39FF14" stroke-width="6"/>
+  <circle cx="256" cy="355" r="8" fill="#39FF14"/>
+</svg>
