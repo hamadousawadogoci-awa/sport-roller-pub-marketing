@@ -2,6 +2,7 @@
 // côté à tour de rôle (de Songon à Port-Bouët). Décoratif (aria-hidden) : les vrais liens sont dans la liste sous la scène.
 // Caméra = un seul plan (« travel ») translaté en Z par tournee-timeline. Sans JavaScript : la route reste affichée.
 import Image from "next/image";
+import AbidjanCroquis from "./AbidjanCroquis";
 import { TOURNEE_PANNEAUX } from "@/content/tournee-scene";
 import "./tournee-route.css";
 
@@ -58,6 +59,7 @@ export default function PosterRoute() {
         </div>
       </div>
       <div className="route3d__fog" />
+      <AbidjanCroquis />
     </div>
   );
 }

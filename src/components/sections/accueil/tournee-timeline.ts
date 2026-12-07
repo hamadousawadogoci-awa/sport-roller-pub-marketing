@@ -4,6 +4,7 @@
 //    un panneau par commune, de chaque côté à tour de rôle, de Songon à Port-Bouët ;
 //  - ENTRÉE : on arrive sur Songon ; une étape par commune : la caméra roule jusqu'au panneau, se décale vers lui
 //    et s'y arrête ; SORTIE : la caméra dépasse le dernier panneau et la scène s'estompe ;
+//  - le décor d'Abidjan en croquis (AbidjanCroquis) glisse lentement derrière la route ;
 //  - le bandeau « Prochain arrêt » change au départ vers la commune (opacité de lignes superposées) ;
 //  - à l'arrêt du défilement, la vidéo du panneau actif se lance (muette) et se coupe dès que ça rebouge.
 import { gsap, ScrollTrigger } from "@/lib/gsap";
@@ -24,6 +25,7 @@ export function initTournee(section: HTMLElement, { video }: { video: boolean })
   const route3d = one<HTMLElement>("route3d");
   const travel = one<HTMLElement>("travel");
   const introText = one<HTMLElement>("intro-text");
+  const croquis = one<HTMLElement>("croquis");
   const panels = many<HTMLElement>("panel");
   const videos = many<HTMLVideoElement>("commune-video");
   const banners = many<HTMLElement>("banner"); // une ligne par commune, puis la ligne « Terminus »
@@ -145,6 +147,8 @@ export function initTournee(section: HTMLElement, { video }: { video: boolean })
     // Sortie : la caméra dépasse le dernier panneau, la scène s'estompe, puis la section se libère
     master.to(travel, { z: () => stopZ(n - 1) + px("--stop") + px("--gap") * 0.8, x: 0, duration: OUT, ease: "power1.in" }, ENTRY + n);
     master.to(route3d, { autoAlpha: 0, duration: OUT * 0.5, ease: "power1.in" }, ENTRY + n + OUT * 0.5);
+    // Décor d'Abidjan : il glisse très lentement et s'approche, pour donner de la profondeur
+    if (croquis) master.fromTo(croquis, { xPercent: 4, scale: 1 }, { xPercent: -4, scale: 1.12, duration: ENTRY + n + OUT }, 0);
     master.set({}, {}, ENTRY + n + OUT);
 
     // will-change seulement tant que la scène est à l'écran
