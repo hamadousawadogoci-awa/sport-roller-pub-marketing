@@ -1,0 +1,30 @@
+/* Décor de la séquence « moment » : rolleur et roue en fond fixe (transform seulement).
+   Mouvement réduit, sans JavaScript ou niveau static (data-calm) : tout est fixe. */
+
+.moment-bg [data-anim="wheel"] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: moment-spin 2.4s linear infinite;
+}
+
+.moment-bg [data-anim="wheel-spin"] {
+  animation: moment-spin 16s linear infinite;
+}
+
+@keyframes moment-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moment-bg [data-anim="wheel"],
+  .moment-bg [data-anim="wheel-spin"] {
+    animation: none;
+  }
+}
+
+[data-calm] .moment-bg [data-anim="wheel"],
+[data-calm] .moment-bg [data-anim="wheel-spin"] {
+  animation: none;
+}

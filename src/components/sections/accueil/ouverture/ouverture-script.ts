@@ -142,21 +142,18 @@ export const OUVERTURE_SCRIPT = `(function () {
     } catch (e) {}
   }
 
-  // Musique d'ouverture (fichier généré) ; en cas d'échec de lecture, le souffle synthétisé prend le relais.
-  // Elle continue sur l'accueil puis s'éteint en fondu (3 s) : on ne laisse jamais un son sans fin.
+  // Musique d'ouverture : lecture en boucle sur toute la page d'accueil, sans fondu final. Le lecteur est partagé
+  // (window.srpmMusic) avec le bandeau MusicControl, qui gère pause, coupure du son et arrêt si une vidéo avec son démarre.
+  // En cas d'échec de lecture, le souffle synthétisé prend le relais.
   function music() {
-    var a = new Audio("/media/optimise/ouverture-musique.mp3");
-    a.volume = 0.85;
-    var fade = 0;
+    var a = window.srpmMusic || new Audio("/media/optimise/ouverture-musique.mp3");
+    a.loop = true;
+    a.volume = 0.6;
+    window.srpmMusic = a;
     a.addEventListener("error", whoosh, { once: true });
     var p = a.play();
     if (p && p.catch) p.catch(whoosh);
-    setTimeout(function () {
-      fade = setInterval(function () {
-        a.volume = Math.max(0, a.volume - 0.85 / 30);
-        if (a.volume <= 0) { clearInterval(fade); a.pause(); }
-      }, 100);
-    }, 6000);
+    window.dispatchEvent(new CustomEvent("srpm-music"));
   }
 
   // Étape 3 : l'utilisateur choisit d'entrer (avec ou sans le son)

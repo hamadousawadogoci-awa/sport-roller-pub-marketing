@@ -2,6 +2,7 @@
 // d'univers en attendant les scènes suivantes. UniverseBar : barre de piste persistante (scènes 2 à 7).
 import type { Metadata } from "next";
 import Container from "@/components/layout/Container";
+import MusicControl from "@/components/layout/MusicControl";
 import { ImmersionProvider } from "@/components/layout/ImmersionProvider";
 import UniverseBar from "@/components/layout/UniverseBar";
 import UniverseSwitcher from "@/components/layout/UniverseSwitcher";
@@ -10,6 +11,7 @@ import SceneArrivee from "@/components/sections/accueil/SceneArrivee";
 import SectionMorph from "@/components/sections/accueil/morph/SectionMorph";
 import SceneDepart from "@/components/sections/accueil/SceneDepart";
 import Ouverture from "@/components/sections/accueil/ouverture/Ouverture";
+import SceneMoment from "@/components/sections/accueil/SceneMoment";
 import SceneGlisse from "@/components/sections/accueil/SceneGlisse";
 import SceneCours from "@/components/sections/accueil/SceneCours";
 import SceneScore from "@/components/sections/accueil/SceneScore";
@@ -32,7 +34,11 @@ export default function Page() {
   return (
     <main>
       <Ouverture />
+      {/* Bandeau de musique (pause, son) : la musique de l'ouverture continue sur tout l'accueil */}
+      <MusicControl />
       <ImmersionProvider>
+        {/* Séquence « moment » : spirale de photos et vidéos du client, juste après l'ouverture, puis choix des deux univers */}
+        <SceneMoment />
         <SceneDepart />
         <WheelImmersion />
         {/* Vidéo de présentation (export de /motion) : chargée à l'approche */}

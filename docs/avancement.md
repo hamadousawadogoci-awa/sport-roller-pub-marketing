@@ -99,3 +99,7 @@ Cocher chaque étape une fois validée.
 - 2026-12-07 : ouverture style garcy (chargement, choix du son, révélation) en place ; reste : musique/visuel Higgsfield (devis à valider).
 - 2026-12-07 : musique + visuel Higgsfield intégrés à l'ouverture (reste : à écouter/valider par le client).
 - 2026-12-07 : commit 242836b (ouverture + médias Higgsfield) déployé en production sur www.sportrollerpub.com (vercel --prod depuis git archive HEAD, projet v3) ; branche motion-depart non poussée.
+- 2026-12-07 : séquence « moment » en place (SceneMoment, données dans src/content/moment.ts) ; tsc et lint OK ; vérifiée en local 1440 px, 450 px, version calme. Reste : essai sur un vrai téléphone, accord parents pour les photos d'enfants, Lighthouse mobile.
+- 2026-12-07 : « moment » en spirale (SceneMoment, moment-timeline, src/content/moment.ts) avant le hero ; tsc et lint OK ; testée en local 1440 px, 450 px, version calme. Reste : essai sur un vrai téléphone, Lighthouse mobile/LCP (la séquence précède maintenant le H1), accord parents (photos d'enfants).
+- 2026-12-07 : son continu + bandeau de musique + décor fixe et bandes de texte dans « moment » ; tsc et lint OK ; testé en local 1440 px, 450 px, version fixe. Reste : essai sur un vrai téléphone, vérifier que la boucle de la musique est fluide à l'oreille.
+- 2026-12-07 — Moment : textes changeants au centre (remplacent les bandes) + vidéo au centre à l'arrêt du défilement (muette). tsc + lint OK. Non testé : enchaînement à la fin d'une vidéo, téléphone réel.
