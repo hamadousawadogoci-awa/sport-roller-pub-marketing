@@ -4,7 +4,7 @@
 //    un panneau par commune, de chaque côté à tour de rôle, de Songon à Port-Bouët ;
 //  - ENTRÉE : on arrive sur Songon ; une étape par commune : la caméra roule jusqu'au panneau, se décale vers lui
 //    et s'y arrête ; SORTIE : la caméra dépasse le dernier panneau et la scène s'estompe ;
-//  - le décor d'Abidjan en croquis (AbidjanCroquis) glisse lentement derrière la route ;
+//  - le décor géométrique d'Abidjan (AbidjanSkyline) glisse lentement derrière la route ;
 //  - le bandeau « Prochain arrêt » change au départ vers la commune (opacité de lignes superposées) ;
 //  - à l'arrêt du défilement, la vidéo du panneau actif se lance (muette) et se coupe dès que ça rebouge.
 import { gsap, ScrollTrigger } from "@/lib/gsap";
@@ -25,7 +25,7 @@ export function initTournee(section: HTMLElement, { video }: { video: boolean })
   const route3d = one<HTMLElement>("route3d");
   const travel = one<HTMLElement>("travel");
   const introText = one<HTMLElement>("intro-text");
-  const croquis = one<HTMLElement>("croquis");
+  const skyline = one<HTMLElement>("skyline");
   const panels = many<HTMLElement>("panel");
   const videos = many<HTMLVideoElement>("commune-video");
   const banners = many<HTMLElement>("banner"); // une ligne par commune, puis la ligne « Terminus »
@@ -58,14 +58,32 @@ export function initTournee(section: HTMLElement, { video }: { video: boolean })
     // ----- Vidéo à l'arrêt -----
     let stopTimer: ReturnType<typeof setTimeout> | undefined;
     let playing: HTMLVideoElement | null = null;
-    const halt = () => {
+    // Zoom lent dans le panneau à l'arrêt (photo et vidéo, transform seulement), relâché dès que ça rebouge
+    let zoomed: HTMLElement | null = null;
+    const zoomIn = (panel: HTMLElement) => {
+      if (zoomed === panel) return;
+      zoomOut();
+      const media = panel.querySelectorAll("img, video");
+      gsap.to(media, { scale: 1.12, duration: 7, ease: "sine.out", overwrite: true });
+      zoomed = panel;
+    };
+    const zoomOut = () => {
+      if (!zoomed) return;
+      gsap.to(zoomed.querySelectorAll("img, video"), { scale: 1, duration: 0.6, ease: "power2.out", overwrite: true });
+      zoomed = null;
+    };
+    const haltVideo = () => {
       if (!playing) return;
       playing.style.opacity = "0";
       playing.pause();
       playing = null;
     };
+    const halt = () => {
+      zoomOut();
+      haltVideo();
+    };
     const maybePlay = () => {
-      if (!video || document.hidden) return;
+      if (document.hidden) return;
       // Le lissage du défilement (scrub) n'a pas fini de rattraper la position : on réessaie un peu plus tard
       const smoothing = master.scrollTrigger?.getTween();
       if (smoothing && smoothing.progress() < 1) {
@@ -77,9 +95,12 @@ export function initTournee(section: HTMLElement, { video }: { video: boolean })
       const frac = t - Math.floor(t);
       // Le panneau n'est à l'arrêt qu'entre l'arrivée et le départ suivant : pas de vidéo pendant le trajet
       if (frac < 0.05 || frac > 1 - TRAVEL - 0.03) return;
+      const active = panels[Math.floor(t)];
+      if (active) zoomIn(active);
+      if (!video) return;
       const clip = videos[Math.floor(t)];
       if (!clip || clip === playing) return;
-      halt();
+      haltVideo();
       if (!clip.getAttribute("src")) clip.src = clip.dataset.src ?? "";
       clip.muted = true; // iOS : lecture automatique seulement muette et en ligne
       clip.defaultMuted = true;
@@ -148,7 +169,7 @@ export function initTournee(section: HTMLElement, { video }: { video: boolean })
     master.to(travel, { z: () => stopZ(n - 1) + px("--stop") + px("--gap") * 0.8, x: 0, duration: OUT, ease: "power1.in" }, ENTRY + n);
     master.to(route3d, { autoAlpha: 0, duration: OUT * 0.5, ease: "power1.in" }, ENTRY + n + OUT * 0.5);
     // Décor d'Abidjan : il glisse très lentement et s'approche, pour donner de la profondeur
-    if (croquis) master.fromTo(croquis, { xPercent: 4, scale: 1 }, { xPercent: -4, scale: 1.12, duration: ENTRY + n + OUT }, 0);
+    if (skyline) master.fromTo(skyline, { xPercent: 4, scale: 1 }, { xPercent: -4, scale: 1.12, duration: ENTRY + n + OUT }, 0);
     master.set({}, {}, ENTRY + n + OUT);
 
     // will-change seulement tant que la scène est à l'écran

@@ -2,7 +2,7 @@
 // côté à tour de rôle (de Songon à Port-Bouët). Décoratif (aria-hidden) : les vrais liens sont dans la liste sous la scène.
 // Caméra = un seul plan (« travel ») translaté en Z par tournee-timeline. Sans JavaScript : la route reste affichée.
 import Image from "next/image";
-import AbidjanCroquis from "./AbidjanCroquis";
+import AbidjanSkyline from "./AbidjanSkyline";
 import { TOURNEE_PANNEAUX } from "@/content/tournee-scene";
 import "./tournee-route.css";
 
@@ -14,6 +14,8 @@ export default function PosterRoute() {
       className="route3d pointer-events-none absolute inset-0 z-[5] overflow-clip short:hidden calm:hidden"
       style={{ "--count": TOURNEE_PANNEAUX.length } as React.CSSProperties}
     >
+      {/* Décor géométrique d'Abidjan : DERRIÈRE la scène, il ne recouvre jamais un panneau */}
+      <AbidjanSkyline />
       <div className="route3d__scene">
         <div data-anim="travel" className="route3d__travel">
           <div className="route3d__road" />
@@ -59,7 +61,6 @@ export default function PosterRoute() {
         </div>
       </div>
       <div className="route3d__fog" />
-      <AbidjanCroquis />
     </div>
   );
 }

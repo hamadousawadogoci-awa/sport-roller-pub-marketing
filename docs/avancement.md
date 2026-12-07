@@ -115,3 +115,5 @@ Cocher chaque étape une fois validée.
 - 2026-12-07 — Tournée : caméra qui suit le marqueur sur la carte (départ zoomé sur Songon, recul final), scène « affiches » retirée. tsc + lint OK ; testé Playwright 1440 px et iPhone 390 px (vidéo à l'arrêt OK). Non testé : vrai téléphone, Lighthouse. Commité sur motion-depart, non déployé.
 - 2026-12-07 — Tournée : carte remplacée par le chemin immersif (route 3D + panneaux par commune, caméra qui s'arrête à chaque commune, vidéo à l'arrêt). tsc + lint OK ; testé Playwright 1440 px et iPhone 390 px. Non testé : vrai téléphone, Lighthouse, version fixe après cette révision. Commité sur motion-depart, non déployé.
 - 2026-12-07 — Tournée : décor d'Abidjan en croquis (skyline SVG) derrière la route. tsc + lint OK ; testé 1440 px et iPhone 390 px. Non testé : vrai téléphone (coût du filtre de tremblé à surveiller), Lighthouse. Commité sur motion-depart, non déployé.
+- Tournée : décor d'Abidjan en formes géométriques derrière les panneaux (tsc/lint OK).
+- Tournée : skyline photoréaliste d'Abidjan (Higgsfield) derrière les panneaux (tsc/lint OK, rendu à vérifier à l'œil).

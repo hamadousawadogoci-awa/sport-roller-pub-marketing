@@ -53,6 +53,7 @@
   background:
     repeating-linear-gradient(to bottom, var(--color-neon) 0 70px, transparent 70px 190px) center / 8px 100% no-repeat,
     linear-gradient(to right, var(--color-neon-dim) 0 6px, transparent 6px calc(100% - 6px), var(--color-neon-dim) calc(100% - 6px)),
+    url(/media/decor/asphalte-mouille-512.webp) center top / 256px 256px repeat,
     var(--color-asphalt-edge);
 }
 .route3d__panel {
