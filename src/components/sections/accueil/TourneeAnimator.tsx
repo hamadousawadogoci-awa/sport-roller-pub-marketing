@@ -1,7 +1,7 @@
 "use client";
 
-// Animateur de la scène 4 : enveloppe le balisage serveur et charge la timeline (tournee-timeline + plugins
-// DrawSVG et MotionPath) par import() quand la scène approche. Rien n'est chargé en niveau static.
+// Animateur de la scène 4 : enveloppe le balisage serveur et charge la timeline (tournee-timeline)
+// par import() quand la scène approche. Rien n'est chargé en niveau static.
 import { useEffect, useRef } from "react";
 import { useImmersion } from "@/components/layout/ImmersionProvider";
 
@@ -21,11 +21,10 @@ export default function TourneeAnimator({ children }: { children: React.ReactNod
         if (!entries.some((entry) => entry.isIntersecting)) return;
         observer.disconnect();
         void import("./tournee-timeline").then(({ initTournee }) => {
-          // Niveau allégé : la photo change sans mouvement
           // Vidéo à l'arrêt : pas en économie de données ni en connexion lente (comme les autres scènes)
           const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
           const video = !connection?.saveData && !/^(slow-2g|2g|3g)$/.test(connection?.effectiveType ?? "");
-          if (!cancelled) cleanup = initTournee(section, { slide: tier === "full", video });
+          if (!cancelled) cleanup = initTournee(section, { video });
         });
       },
       { rootMargin: "100% 0px" },
