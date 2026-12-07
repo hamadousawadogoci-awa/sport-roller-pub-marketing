@@ -105,3 +105,4 @@ Cocher chaque étape une fois validée.
 - 2026-12-07 — Moment : textes changeants au centre (remplacent les bandes) + vidéo au centre à l'arrêt du défilement (muette). tsc + lint OK. Non testé : enchaînement à la fin d'une vidéo, téléphone réel.
 - 2026-12-07 : commit 030d1d7 (séquence moment, musique, textes au centre, vidéo à l'arrêt) déployé en production sur www.sportrollerpub.com (vercel --prod depuis git archive HEAD, projet v3, dpl_Ht7M1iejKaaJRpfggcQ24fipgBXN) ; branche motion-depart non poussée.
 - 2026-12-07 — Moment : fil de messages cliquable (appel, WhatsApp, e-mail) au centre. tsc + lint OK ; testé 1440 px, 450 px, version fixe. Non commité, non déployé.
+- 2026-12-07 : commit c1aeb3f (fil de messages cliquable) déployé en production sur www.sportrollerpub.com (vercel --prod depuis git archive HEAD, projet v3, dpl_7aqjxwtMVT1ekaLb5uvkmNYip4u5) ; branche motion-depart non poussée.
