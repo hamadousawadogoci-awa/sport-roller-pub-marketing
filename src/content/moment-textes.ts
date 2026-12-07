@@ -12,3 +12,18 @@ export const MOMENT_TEXTES = [
   "Cours de roller à domicile et en groupe : Cocody, Bingerville, Port-Bouët, Marcory, Koumassi, Yopougon",
   "Vente de roller et d'équipements complets pour enfants et adultes",
 ] as const;
+
+/** Sujet court de chaque message (objet de l'e-mail et début du message WhatsApp), dans le même ordre que MOMENT_TEXTES. */
+const SUJETS = [
+  "Distribution de flyers et de prospectus",
+  "Caravane publicitaire",
+  "Publicité terrain et street marketing",
+  "Intervention à Cocody",
+  "Campagne dans ma zone",
+  "Campagne de sensibilisation et activation de marque",
+  "Cours de roller",
+  "Achat de roller et d'équipements",
+] as const;
+
+/** Messages du fil de la séquence « moment » : phrase affichée + sujet pour les actions de contact. */
+export const MOMENT_MESSAGES = MOMENT_TEXTES.map((texte, i) => ({ texte, sujet: SUJETS[i] ?? texte }));

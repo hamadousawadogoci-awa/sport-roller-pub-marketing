@@ -11,7 +11,6 @@
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import type { DeviceTier } from "@/lib/device-tier";
 import { MOMENT_CHAPTERS } from "@/content/moment";
-import { MOMENT_TEXTES } from "@/content/moment-textes";
 
 const CONDITION = "(prefers-reduced-motion: no-preference) and (min-height: 600px)";
 const INTRO_SLOTS = 5; // éléments qui entrent tout seuls à l'arrivée, avant que le défilement ne prenne le relais
@@ -25,7 +24,7 @@ export function initMoment(section: HTMLElement, tier: DeviceTier): () => void {
   const items = Array.from(section.querySelectorAll<HTMLElement>("[data-item]"));
   const caption = section.querySelector<HTMLElement>("[data-caption]");
   const cta = section.querySelector<HTMLElement>("[data-cta]");
-  const centerText = section.querySelector<HTMLElement>("[data-center]");
+  const thread = section.querySelector<HTMLElement>("[data-thread]");
   const stop = section.querySelector<HTMLElement>("[data-stop]");
   const stopVideo = stop?.querySelector<HTMLVideoElement>("video") ?? null;
   if (!track || !stage || items.length === 0) return () => undefined;
@@ -137,7 +136,6 @@ export function initMoment(section: HTMLElement, tier: DeviceTier): () => void {
     let panelOn = false;
     let panelAmt = 0; // 0 = fermé, 1 = ouvert (cache le texte du centre)
     let lastMove = performance.now();
-    let textIndex = 0;
     const clips = items.map((el) => el.querySelector<HTMLVideoElement>("video")).filter((v): v is HTMLVideoElement => !!v && videoOk(v));
     let clipIdx = 0;
 
@@ -165,21 +163,12 @@ export function initMoment(section: HTMLElement, tier: DeviceTier): () => void {
       });
     };
 
-    // Texte du centre : une phrase par tranche de défilement, elle apparaît puis repart
-    const updateText = () => {
-      if (!centerText) return;
-      const u = clamp(progress / CTA_FROM, 0, 1) * MOMENT_TEXTES.length;
-      const idx = Math.min(MOMENT_TEXTES.length - 1, Math.floor(u));
-      const f = u - idx;
-      if (idx !== textIndex) {
-        textIndex = idx;
-        centerText.textContent = MOMENT_TEXTES[idx] ?? "";
-      }
-      const fadeIn = idx === 0 ? 1 : clamp(f / 0.14, 0, 1);
-      const fadeOut = clamp((1 - f) / 0.14, 0, 1);
-      const o = Math.min(fadeIn, fadeOut) * intro * (1 - panelAmt);
-      centerText.style.opacity = o.toFixed(2);
-      centerText.style.transform = `translate3d(0, ${((1 - Math.min(fadeIn, fadeOut)) * 14).toFixed(1)}px, 0)`;
+    // Fil de messages : visible après l'entrée, s'efface à l'arrivée des boutons de fin et pendant la vidéo du centre
+    const updateThread = () => {
+      if (!thread) return;
+      const o = intro * (1 - panelAmt) * (1 - clamp((progress - (CTA_FROM - 0.05)) / 0.06, 0, 1));
+      thread.style.opacity = o.toFixed(2);
+      thread.style.visibility = o < 0.02 ? "hidden" : "visible";
     };
 
     // Vidéo du centre : à l'arrêt du défilement, les vidéos du client s'enchaînent (muettes) ; elle se ferme au défilement
@@ -253,7 +242,7 @@ export function initMoment(section: HTMLElement, tier: DeviceTier): () => void {
       dirty = false;
       render(current);
       frame += 1;
-      updateText();
+      updateThread();
       if (frame % 8 === 0) updateVideos(current);
       if (cta) {
         const u = clamp((progress - CTA_FROM) / 0.09, 0, 1);
@@ -286,10 +275,9 @@ export function initMoment(section: HTMLElement, tier: DeviceTier): () => void {
         stopVideo.removeAttribute("src");
       }
       if (stop) gsap.killTweensOf(stop);
-      if (centerText) {
-        centerText.style.opacity = "";
-        centerText.style.transform = "";
-        centerText.textContent = MOMENT_TEXTES[0];
+      if (thread) {
+        thread.style.opacity = "";
+        thread.style.visibility = "";
       }
       items.forEach((el) => {
         el.style.transform = "";

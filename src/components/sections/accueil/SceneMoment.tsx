@@ -4,12 +4,12 @@
 // MomentAnimator / moment-timeline. Sans animation (mouvement réduit, sans JavaScript, écran bas) : pas
 // d'épinglage, 6 photos fixes, légende et boutons visibles.
 import MomentAnimator from "./MomentAnimator";
+import MomentFil from "./MomentFil";
 import "./moment.css";
 import RollerSkater from "./RollerSkater";
 import Button from "@/components/ui/Button";
 import SceneFallback from "@/components/three/SceneFallback";
 import { MOMENT_CHAPTERS, MOMENT_ITEMS, type MomentItem } from "@/content/moment";
-import { MOMENT_TEXTES } from "@/content/moment-textes";
 
 const EAGER = 9; // éléments dont l'image est dans le HTML (fenêtre visible au départ sur ordinateur)
 
@@ -80,22 +80,8 @@ export default function SceneMoment() {
             </div>
           </div>
 
-          {/* Textes d'activité : liste lisible par Google et les lecteurs d'écran ; visible telle quelle en version fixe */}
-          <ul className="sr-only calm:not-sr-only calm:space-y-2 calm:px-4 calm:text-center calm:text-muted short:not-sr-only short:space-y-2 short:px-4 short:text-center short:text-muted">
-            {MOMENT_TEXTES.map((text) => (
-              <li key={text}>{text}</li>
-            ))}
-          </ul>
-
-          {/* Texte du centre : une phrase à la fois, elle apparaît puis repart au fil du défilement (moment-timeline) */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[305] flex items-center justify-center px-6 calm:hidden short:hidden">
-            <p
-              data-center=""
-              className="max-w-[min(86vw,36rem)] rounded-2xl bg-bg/60 px-5 py-4 text-center font-display text-2xl uppercase leading-tight text-white opacity-0 [text-shadow:0_2px_16px_#000] md:text-4xl"
-            >
-              {MOMENT_TEXTES[0]}
-            </p>
-          </div>
+          {/* Fil de messages (style conversation) : les 8 phrases en bulles cliquables, défilement lent en boucle */}
+          <MomentFil />
 
           {/* Vidéo à l'arrêt du défilement : au centre, muette, les vidéos du client s'enchaînent (moment-timeline) */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[306] flex items-center justify-center calm:hidden short:hidden">

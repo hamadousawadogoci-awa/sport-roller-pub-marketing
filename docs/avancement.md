@@ -104,3 +104,4 @@ Cocher chaque étape une fois validée.
 - 2026-12-07 : son continu + bandeau de musique + décor fixe et bandes de texte dans « moment » ; tsc et lint OK ; testé en local 1440 px, 450 px, version fixe. Reste : essai sur un vrai téléphone, vérifier que la boucle de la musique est fluide à l'oreille.
 - 2026-12-07 — Moment : textes changeants au centre (remplacent les bandes) + vidéo au centre à l'arrêt du défilement (muette). tsc + lint OK. Non testé : enchaînement à la fin d'une vidéo, téléphone réel.
 - 2026-12-07 : commit 030d1d7 (séquence moment, musique, textes au centre, vidéo à l'arrêt) déployé en production sur www.sportrollerpub.com (vercel --prod depuis git archive HEAD, projet v3, dpl_Ht7M1iejKaaJRpfggcQ24fipgBXN) ; branche motion-depart non poussée.
+- 2026-12-07 — Moment : fil de messages cliquable (appel, WhatsApp, e-mail) au centre. tsc + lint OK ; testé 1440 px, 450 px, version fixe. Non commité, non déployé.

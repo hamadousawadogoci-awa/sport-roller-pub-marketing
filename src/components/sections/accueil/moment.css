@@ -28,3 +28,53 @@
 [data-calm] .moment-bg [data-anim="wheel-spin"] {
   animation: none;
 }
+
+/* Fil de messages : défilement vertical lent en boucle ; pause au survol, au toucher et au clavier pour pouvoir cliquer */
+.moment-thread {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+}
+
+.moment-thread-track {
+  animation: moment-thread 70s linear infinite;
+}
+
+.moment-thread:hover .moment-thread-track,
+.moment-thread:focus-within .moment-thread-track,
+.moment-thread:active .moment-thread-track {
+  animation-play-state: paused;
+}
+
+@keyframes moment-thread {
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+/* Version fixe : bulles affichées, sans défilement ni copie de bouclage, toujours cliquables */
+@media (prefers-reduced-motion: reduce) {
+  .moment-thread,
+  [data-calm] .moment-thread {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .moment-thread-track {
+    animation: none;
+  }
+  .moment-thread [data-loop-copy] {
+    display: none;
+  }
+}
+
+[data-calm] .moment-thread {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+[data-calm] .moment-thread-track {
+  animation: none;
+}
+
+[data-calm] .moment-thread [data-loop-copy] {
+  display: none;
+}
