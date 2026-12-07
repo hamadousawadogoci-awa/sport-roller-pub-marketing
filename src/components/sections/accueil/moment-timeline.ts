@@ -9,7 +9,7 @@
 // Les images sont posées à l'approche ; au plus 2 vidéos jouent (les plus proches de l'avant) ; sur mobile, les
 // vidéos lourdes et, en niveau lite, toutes les vidéos restent en poster. transform et opacity seulement.
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import type { DeviceTier } from "@/lib/device-tier";
+import { shouldUsePosterOnly, type DeviceTier } from "@/lib/device-tier";
 import { MOMENT_CHAPTERS } from "@/content/moment";
 
 const CONDITION = "(prefers-reduced-motion: no-preference) and (min-height: 600px)";
@@ -38,7 +38,9 @@ export function initMoment(section: HTMLElement, tier: DeviceTier): () => void {
     const mobile = window.matchMedia("(max-width: 767px)").matches;
     const T = mobile ? 6 : 9;
     const dTheta = (2 * Math.PI) / T;
-    const allowVideo = tier === "full";
+    const allowVideo = tier === "full"; // vidéos des cartes de la spirale
+    // Vidéo du centre à l'arrêt : permise aussi en niveau « lite » (téléphones modestes), sauf économie de données ou connexion lente
+    const allowStop = !shouldUsePosterOnly(tier);
 
     // Géométrie (mesurée à l'init et à chaque redimensionnement)
     let R = 0;
@@ -137,7 +139,7 @@ export function initMoment(section: HTMLElement, tier: DeviceTier): () => void {
     let panelOn = false;
     let panelAmt = 0; // 0 = fermé, 1 = ouvert (cache le texte du centre)
     let lastMove = performance.now();
-    const clips = items.map((el) => el.querySelector<HTMLVideoElement>("video")).filter((v): v is HTMLVideoElement => !!v && videoOk(v));
+    const clips = items.map((el) => el.querySelector<HTMLVideoElement>("video")).filter((v): v is HTMLVideoElement => !!v && allowStop && !(mobile && v.hasAttribute("data-heavy")));
     let clipIdx = 0;
 
     const updateVideos = (p: number) => {
@@ -274,7 +276,7 @@ export function initMoment(section: HTMLElement, tier: DeviceTier): () => void {
         current += diff * 0.14;
         dirty = true;
       }
-      if (allowVideo && !panelOn && intro >= 1 && !touching && Math.abs(diff) < SETTLED && trigger.isActive && progress < CTA_FROM - 0.03 && performance.now() - lastMove > IDLE_MS) showPanel();
+      if (allowStop && !panelOn && intro >= 1 && !touching && Math.abs(diff) < SETTLED && trigger.isActive && progress < CTA_FROM - 0.03 && performance.now() - lastMove > IDLE_MS) showPanel();
       if (!dirty) return;
       dirty = false;
       render(current);

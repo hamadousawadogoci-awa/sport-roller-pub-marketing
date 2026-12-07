@@ -109,3 +109,4 @@ Cocher chaque étape une fois validée.
 - 2026-12-07 — Moment : notifications à la place du fil ; vidéo à l'arrêt corrigée sur mobile (iPhone/Pixel émulés : paused=false, fermeture au défilement). Non testé : vrai iPhone/Android (geste tactile réel, Safari). Commité sur motion-depart, non déployé.
 - 2026-12-07 — Moment : bulle de message au centre, une à la fois, avec les 3 boutons (correction du placement en haut). Testé 1440, iPhone/Pixel émulés (vidéo paused=false), version fixe. Commité, non déployé.
 - 2026-12-07 : commit 08a5edb (bulle de message au centre + vidéo à l'arrêt corrigée sur mobile) déployé en production sur www.sportrollerpub.com (vercel --prod depuis git archive HEAD, projet v3, dpl_64kGSrE3jDcmcERoGgvBHw6Bq5de) ; branche motion-depart non poussée.
+- 2026-12-07 — Correctif vidéo à l'arrêt en niveau lite (téléphones modestes). Testé sans forçage : 2 cœurs/2 Go OK, récent OK, économie de données et 3g = pas de vidéo (voulu). Commité, non déployé.
