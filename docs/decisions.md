@@ -192,3 +192,4 @@ Noter ici chaque choix important (fournisseur de paiement, tarifs, hébergement�
 - Décor de la tournée : la skyline géométrique est remplacée par une image photoréaliste générée (Higgsfield, variante 2, 3 crédits pour 4 variantes), WebP 1344/800 dans public/media/decor/, original dans media-originaux/decor/.
 - Route de la tournée : texture d'asphalte mouillé générée (Higgsfield, ~1 crédit), WebP 512 dans public/media/decor/, carrelée sous les lignes néon.
 - Tournée : zoom lent (×1,12 sur 7 s) sur la photo/vidéo du panneau quand le visiteur s'arrête, relâché dès que ça rebouge (transform seulement, désactivé en mouvement réduit). Référence garcy.studio : page illisible hors JS, aucun effet confirmé, donc pas de copie.
+- Vidéo de la sphère sur mobile : attributs webkit-playsinline, controlsList nofullscreen, disablePictureInPicture ajoutés pour empêcher le plein écran automatique (navigateurs intégrés, anciens iOS).

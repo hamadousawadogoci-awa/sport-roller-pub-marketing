@@ -197,6 +197,8 @@ export function initMoment(section: HTMLElement, tier: DeviceTier): () => void {
       stopVideo.muted = true; // iOS : lecture automatique seulement muette et en ligne
       stopVideo.defaultMuted = true;
       stopVideo.playsInline = true;
+      stopVideo.setAttribute("playsinline", "");
+      stopVideo.setAttribute("webkit-playsinline", ""); // navigateurs intégrés / anciens iOS : lecture dans la page, jamais en plein écran
       stopVideo.poster = clip.poster;
       stopVideo.src = clip.dataset.src ?? "";
       void stopVideo.play().catch(() => undefined);

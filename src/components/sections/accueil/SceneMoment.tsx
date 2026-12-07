@@ -46,6 +46,10 @@ function Item({ item, index }: { item: MomentItem; index: number }) {
           muted
           loop
           playsInline
+          webkit-playsinline=""
+          disablePictureInPicture
+          disableRemotePlayback
+          controlsList="nofullscreen nodownload noremoteplayback"
           preload="none"
           poster={item.poster}
           data-src={item.src}
@@ -86,7 +90,7 @@ export default function SceneMoment() {
           {/* Vidéo à l'arrêt du défilement : au centre, muette, les vidéos du client s'enchaînent (moment-timeline) */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[306] flex items-center justify-center calm:hidden short:hidden">
             <div data-stop="" className="aspect-[9/16] h-[52svh] overflow-hidden rounded-2xl border border-neon/50 bg-black opacity-0 shadow-[0_0_40px_var(--glow-neon-soft)]">
-              <video muted playsInline preload="none" className="size-full object-contain" />
+              <video muted playsInline webkit-playsinline="" disablePictureInPicture disableRemotePlayback controlsList="nofullscreen nodownload noremoteplayback" preload="none" className="size-full object-contain" />
             </div>
           </div>
 
