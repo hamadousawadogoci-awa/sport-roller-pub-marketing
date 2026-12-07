@@ -98,3 +98,4 @@ Cocher chaque étape une fois validée.
 - 2026-12-05 : mise en production Vercel (v3) du commit c3de36d (accueil, boutique, « Contactez-nous »). Retour arrière : redéploiement dpl_BL1AhuFhYJPbC6BHAwJKA9EyvH9r. Rien poussé sur GitHub.
 - 2026-12-07 : ouverture style garcy (chargement, choix du son, révélation) en place ; reste : musique/visuel Higgsfield (devis à valider).
 - 2026-12-07 : musique + visuel Higgsfield intégrés à l'ouverture (reste : à écouter/valider par le client).
+- 2026-12-07 : commit 242836b (ouverture + médias Higgsfield) déployé en production sur www.sportrollerpub.com (vercel --prod depuis git archive HEAD, projet v3) ; branche motion-depart non poussée.
