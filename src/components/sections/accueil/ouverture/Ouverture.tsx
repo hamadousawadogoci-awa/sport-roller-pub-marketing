@@ -55,6 +55,36 @@ export default function Ouverture() {
           </div>
         </div>
         <canvas className="ouv-flyers" aria-hidden="true" suppressHydrationWarning />
+        {/* Écran d'entrée : chargement puis choix du son (le script ajoute la vidéo de fond) */}
+        <div className="ouv-gate" suppressHydrationWarning role="dialog" aria-label="Bienvenue chez SPORT ROLLER PUB MARKETING">
+          <video className="ouv-bg" poster="/media/optimise/ouverture-fond-poster.webp" muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} suppressHydrationWarning />
+          <div className="ouv-gate-body">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="ouv-logo" src="/media/optimise/logo-header.webp" alt="" width={446} height={200} decoding="async" />
+            <div className="ouv-loading" aria-live="polite">
+              <span className="ouv-loading-label">Préparation de la piste</span>
+              <span className="ouv-count" aria-hidden="true" suppressHydrationWarning>
+                0
+              </span>
+              <span className="ouv-bar" aria-hidden="true" />
+            </div>
+            <div className="ouv-choice">
+              <p className="ouv-choice-title">Entrer sur la piste</p>
+              <button type="button" className="ouv-enter ouv-enter--sound" data-sound="1">
+                <span className="ouv-eq" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                Entrer avec le son
+              </button>
+              <button type="button" className="ouv-enter ouv-enter--mute" data-sound="0">
+                Entrer sans le son
+              </button>
+            </div>
+          </div>
+        </div>
         <button type="button" className="ouv-skip">
           Passer
         </button>

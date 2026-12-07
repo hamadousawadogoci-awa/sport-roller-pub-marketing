@@ -27,13 +27,21 @@ export const OUVERTURE_SCRIPT = `(function () {
 
   var skip = root.querySelector(".ouv-skip");
   var canvas = root.querySelector("canvas");
-  var frame = 0, timers = [], start = 0, exitAt = 0, done = false;
+  var video = root.querySelector(".ouv-bg");
+  var countEl = root.querySelector(".ouv-count");
+  var frame = 0, timers = [], start = 0, exitAt = 0, done = false, playing = false, loadFrame = 0;
+  var html = document.documentElement, overflowBefore = html.style.overflow;
 
   function close() {
     if (done) return;
     done = true;
     cancelAnimationFrame(frame);
+    cancelAnimationFrame(loadFrame);
     timers.forEach(clearTimeout);
+    html.style.overflow = overflowBefore;
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
     skip.removeEventListener("click", close);
     removeEventListener("keydown", onKey);
     removeEventListener("wheel", close);
@@ -51,13 +59,128 @@ export const OUVERTURE_SCRIPT = `(function () {
     if (!document.hidden && !done) frame = requestAnimationFrame(draw);
   }
 
-  root.setAttribute("data-state", "play");
+  // Étape 1 : chargement (la page se charge dessous), puis étape 2 : choix du son, étape 3 : impression du nom
+  root.setAttribute("data-state", "load");
+  html.style.overflow = "hidden";
   skip.addEventListener("click", close);
   addEventListener("keydown", onKey);
-  addEventListener("wheel", close, { passive: true });
-  addEventListener("touchmove", close, { passive: true });
   document.addEventListener("visibilitychange", onVisibility);
-  skip.focus({ preventScroll: true });
+
+  // Vidéo de fond (boucle muette déjà optimisée), choisie selon l'écran
+  video.src = innerWidth < 768
+    ? "/media/optimise/ouverture-fond-540.mp4"
+    : "/media/optimise/ouverture-fond-720.mp4";
+  video.addEventListener("canplay", function () {
+    video.setAttribute("data-ready", "");
+    video.play().catch(function () {});
+  }, { once: true });
+  video.load();
+
+  // Compteur : monte jusqu'à 90 % avec le temps, finit quand la page est chargée (1,3 s au minimum)
+  var loadStart = performance.now(), shown = 0;
+  function tick(now) {
+    if (done || playing) return;
+    var t = (now - loadStart) / 1000;
+    var target = Math.min(90, t / 1.3 * 90);
+    if (document.readyState === "complete") target = Math.min(100, Math.max(target, (t - 1.3) / 0.35 * 10 + 90));
+    if (target > shown) shown = Math.min(100, shown + Math.max(1, (target - shown) * 0.25));
+    countEl.textContent = Math.round(shown);
+    root.style.setProperty("--p", shown / 100);
+    if (shown >= 99.5) {
+      countEl.textContent = "100";
+      root.setAttribute("data-state", "choose");
+      var first = root.querySelector(".ouv-enter--sound");
+      first.focus({ preventScroll: true });
+      return;
+    }
+    loadFrame = requestAnimationFrame(tick);
+  }
+  loadFrame = requestAnimationFrame(tick);
+  // Sécurité : même si la page tarde, le choix s'affiche à 4 s
+  timers.push(setTimeout(function () {
+    if (!playing && root.getAttribute("data-state") === "load") {
+      cancelAnimationFrame(loadFrame);
+      root.setAttribute("data-state", "choose");
+      root.querySelector(".ouv-enter--sound").focus({ preventScroll: true });
+    }
+  }, 4000));
+
+  // Son d'entrée synthétisé (aucun fichier à télécharger) : souffle qui monte puis impact grave
+  function whoosh() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ac = new AC(), now = ac.currentTime;
+      var master = ac.createGain();
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.exponentialRampToValueAtTime(0.5, now + 0.9);
+      master.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
+      master.connect(ac.destination);
+      var len = ac.sampleRate * 2.6, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      var noise = ac.createBufferSource();
+      noise.buffer = buf;
+      var band = ac.createBiquadFilter();
+      band.type = "bandpass";
+      band.Q.value = 1.4;
+      band.frequency.setValueAtTime(220, now);
+      band.frequency.exponentialRampToValueAtTime(5200, now + 1.0);
+      band.frequency.exponentialRampToValueAtTime(600, now + 2.4);
+      noise.connect(band);
+      band.connect(master);
+      noise.start(now);
+      var kick = ac.createOscillator(), kg = ac.createGain();
+      kick.frequency.setValueAtTime(140, now + 1.0);
+      kick.frequency.exponentialRampToValueAtTime(40, now + 1.5);
+      kg.gain.setValueAtTime(0.0001, now);
+      kg.gain.setValueAtTime(0.9, now + 1.0);
+      kg.gain.exponentialRampToValueAtTime(0.0001, now + 1.7);
+      kick.connect(kg);
+      kg.connect(ac.destination);
+      kick.start(now + 1.0);
+      kick.stop(now + 1.8);
+    } catch (e) {}
+  }
+
+  // Musique d'ouverture (fichier généré) ; en cas d'échec de lecture, le souffle synthétisé prend le relais.
+  // Elle continue sur l'accueil puis s'éteint en fondu (3 s) : on ne laisse jamais un son sans fin.
+  function music() {
+    var a = new Audio("/media/optimise/ouverture-musique.mp3");
+    a.volume = 0.85;
+    var fade = 0;
+    a.addEventListener("error", whoosh, { once: true });
+    var p = a.play();
+    if (p && p.catch) p.catch(whoosh);
+    setTimeout(function () {
+      fade = setInterval(function () {
+        a.volume = Math.max(0, a.volume - 0.85 / 30);
+        if (a.volume <= 0) { clearInterval(fade); a.pause(); }
+      }, 100);
+    }, 6000);
+  }
+
+  // Étape 3 : l'utilisateur choisit d'entrer (avec ou sans le son)
+  function enter(withSound) {
+    if (playing || done) return;
+    playing = true;
+    cancelAnimationFrame(loadFrame);
+    try { sessionStorage.setItem("srpm-sound", withSound ? "1" : "0"); } catch (e) {}
+    if (withSound) music();
+    root.setAttribute("data-state", "play");
+    addEventListener("wheel", close, { passive: true });
+    addEventListener("touchmove", close, { passive: true });
+    skip.focus({ preventScroll: true });
+    start = performance.now();
+    frame = requestAnimationFrame(draw);
+    timers.push(setTimeout(function () {
+      if (document.readyState === "complete") leave();
+      else addEventListener("load", leave, { once: true });
+    }, 2100));
+    timers.push(setTimeout(leave, 2250));
+  }
+  [].forEach.call(root.querySelectorAll(".ouv-enter"), function (b) {
+    b.addEventListener("click", function () { enter(b.getAttribute("data-sound") === "1"); });
+  });
 
   // ----- Flyers -----
   var ctx = canvas.getContext("2d");
@@ -153,12 +276,5 @@ export const OUVERTURE_SCRIPT = `(function () {
     timers.push(setTimeout(close, 680));
   }
 
-  // Sortie : à 2,1 s si la page est prête, sinon dès qu'elle l'est, et à 2,25 s au plus tard
-  start = performance.now();
-  frame = requestAnimationFrame(draw);
-  timers.push(setTimeout(function () {
-    if (document.readyState === "complete") leave();
-    else addEventListener("load", leave, { once: true });
-  }, 2100));
-  timers.push(setTimeout(leave, 2250));
+  // Sortie (programmée dans enter) : 2,1 s après le choix si la page est prête, sinon dès qu'elle l'est, et à 2,25 s au plus tard
 })();`;
