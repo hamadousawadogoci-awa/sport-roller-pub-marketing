@@ -193,3 +193,4 @@ Noter ici chaque choix important (fournisseur de paiement, tarifs, hébergement�
 - Route de la tournée : texture d'asphalte mouillé générée (Higgsfield, ~1 crédit), WebP 512 dans public/media/decor/, carrelée sous les lignes néon.
 - Tournée : zoom lent (×1,12 sur 7 s) sur la photo/vidéo du panneau quand le visiteur s'arrête, relâché dès que ça rebouge (transform seulement, désactivé en mouvement réduit). Référence garcy.studio : page illisible hors JS, aucun effet confirmé, donc pas de copie.
 - Vidéo de la sphère sur mobile : attributs webkit-playsinline, controlsList nofullscreen, disablePictureInPicture ajoutés pour empêcher le plein écran automatique (navigateurs intégrés, anciens iOS).
+- Vidéo de présentation : lecture automatique muette aussi sur les appareils « lite » (sauf mouvement réduit, économie de données, connexion lente).

@@ -3,11 +3,11 @@
 // Vidéo de présentation (export de /motion, 1:37, avec voix off) sur l'accueil.
 // Niveau « full » : la vidéo arrive en carte, la section se fixe (ScrollTrigger) et la carte s'agrandit au défilement,
 // deux bandes noires la dévoilent puis le titre sort de son masque. Lecture muette en boucle quand elle est visible.
-// Lite, mouvement réduit, écran bas, sans JavaScript : carte fixe, poster et commandes, lecture au clic.
+// Lite : carte fixe, lecture automatique muette quand elle est visible. Mouvement réduit, économie de données, connexion lente, sans JavaScript : poster et commandes, lecture au clic.
 // Rien n'est téléchargé avant l'approche (preload="none"). Fichier léger (360p) sous 1024 px.
 import { useEffect, useRef } from "react";
 import { useImmersion } from "@/components/layout/ImmersionProvider";
-import { getDeviceTier } from "@/lib/device-tier";
+import { getDeviceTier, shouldUsePosterOnly } from "@/lib/device-tier";
 import { gsap, useGSAP } from "@/lib/gsap";
 import "./presentation-video.css";
 
@@ -25,7 +25,8 @@ export default function PresentationVideo() {
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    const auto = getDeviceTier() === "full";
+    // Lecture automatique (muette, 360p léger) sur tous les appareils sauf mouvement réduit, économie de données ou connexion lente
+    const auto = !shouldUsePosterOnly(getDeviceTier());
     let visible = false;
     let stoppedByUs = false;
     let stoppedByVisitor = false;
