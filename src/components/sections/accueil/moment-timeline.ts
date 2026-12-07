@@ -164,14 +164,14 @@ export function initMoment(section: HTMLElement, tier: DeviceTier): () => void {
       });
     };
 
-    // Notifications : une carte à la fois, elle glisse depuis le haut, reste 4 s, repart, puis la suivante (boucle)
+    // Messages : une bulle à la fois au centre, elle apparaît, reste 4 s, disparaît, puis la suivante (boucle)
     const cards = Array.from(section.querySelectorAll<HTMLElement>("[data-notif]"));
     const notifTl = gsap.timeline({ repeat: -1, delay: 1 });
     cards.forEach((card) => {
       notifTl
-        .fromTo(card, { yPercent: -150, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.55, ease: "back.out(1.3)" })
-        .to(card, { yPercent: -150, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, "+=4")
-        .to({}, { duration: 0.5 });
+        .fromTo(card, { y: 26, scale: 0.92, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.45, ease: "back.out(1.6)" })
+        .to(card, { y: -14, scale: 0.97, autoAlpha: 0, duration: 0.35, ease: "power2.in" }, "+=4")
+        .to({}, { duration: 0.4 });
     });
     const pauseNotif = () => void notifTl.pause();
     const resumeNotif = () => void notifTl.resume();
