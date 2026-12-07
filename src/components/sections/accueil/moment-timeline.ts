@@ -15,6 +15,7 @@ import { MOMENT_CHAPTERS } from "@/content/moment";
 const CONDITION = "(prefers-reduced-motion: no-preference) and (min-height: 600px)";
 const INTRO_SLOTS = 5; // éléments qui entrent tout seuls à l'arrivée, avant que le défilement ne prenne le relais
 const CTA_FROM = 0.85; // progression du défilement où les boutons arrivent
+const SETTLED = 0.4; // écart de la spirale (en éléments) sous lequel on la considère posée (le lissage peut être lent sur un téléphone)
 const IDLE_MS = 1000; // arrêt du défilement avant l'ouverture de la vidéo du centre
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -163,18 +164,37 @@ export function initMoment(section: HTMLElement, tier: DeviceTier): () => void {
       });
     };
 
-    // Fil de messages : visible après l'entrée, s'efface à l'arrivée des boutons de fin et pendant la vidéo du centre
+    // Notifications : une carte à la fois, elle glisse depuis le haut, reste 4 s, repart, puis la suivante (boucle)
+    const cards = Array.from(section.querySelectorAll<HTMLElement>("[data-notif]"));
+    const notifTl = gsap.timeline({ repeat: -1, delay: 1 });
+    cards.forEach((card) => {
+      notifTl
+        .fromTo(card, { yPercent: -150, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.55, ease: "back.out(1.3)" })
+        .to(card, { yPercent: -150, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, "+=4")
+        .to({}, { duration: 0.5 });
+    });
+    const pauseNotif = () => void notifTl.pause();
+    const resumeNotif = () => void notifTl.resume();
+    thread?.addEventListener("pointerenter", pauseNotif);
+    thread?.addEventListener("pointerleave", resumeNotif);
+    thread?.addEventListener("focusin", pauseNotif);
+    thread?.addEventListener("focusout", resumeNotif);
+
+    // Visibilité du conteneur : visible après l'entrée, s'efface à l'arrivée des boutons de fin et pendant la vidéo du centre
     const updateThread = () => {
       if (!thread) return;
       const o = intro * (1 - panelAmt) * (1 - clamp((progress - (CTA_FROM - 0.05)) / 0.06, 0, 1));
       thread.style.opacity = o.toFixed(2);
-      thread.style.visibility = o < 0.02 ? "hidden" : "visible";
+      thread.style.display = o < 0.02 ? "none" : ""; // le cycle continue en coulisse (état gardé par GSAP)
     };
 
     // Vidéo du centre : à l'arrêt du défilement, les vidéos du client s'enchaînent (muettes) ; elle se ferme au défilement
     const startClip = () => {
       const clip = clips[clipIdx % clips.length];
       if (!stopVideo || !clip) return;
+      stopVideo.muted = true; // iOS : lecture automatique seulement muette et en ligne
+      stopVideo.defaultMuted = true;
+      stopVideo.playsInline = true;
       stopVideo.poster = clip.poster;
       stopVideo.src = clip.dataset.src ?? "";
       void stopVideo.play().catch(() => undefined);
@@ -202,6 +222,24 @@ export function initMoment(section: HTMLElement, tier: DeviceTier): () => void {
       updateVideos(current);
     };
     if (stop) gsap.set(stop, { opacity: 0, scale: 0.92 });
+
+    // Arrêt du défilement : basé sur les événements (scroll + toucher), pas sur la fin du lissage de la spirale
+    let touching = false;
+    const onScroll = () => {
+      lastMove = performance.now();
+    };
+    const onTouchStart = () => {
+      touching = true;
+      lastMove = performance.now();
+    };
+    const onTouchEnd = () => {
+      touching = false;
+      lastMove = performance.now();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
 
     const trigger = ScrollTrigger.create({
       trigger: track,
@@ -235,9 +273,8 @@ export function initMoment(section: HTMLElement, tier: DeviceTier): () => void {
       if (Math.abs(diff) > 0.0008) {
         current += diff * 0.14;
         dirty = true;
-        lastMove = performance.now();
       }
-      if (allowVideo && !panelOn && intro >= 1 && trigger.isActive && progress < CTA_FROM - 0.03 && performance.now() - lastMove > IDLE_MS) showPanel();
+      if (allowVideo && !panelOn && intro >= 1 && !touching && Math.abs(diff) < SETTLED && trigger.isActive && progress < CTA_FROM - 0.03 && performance.now() - lastMove > IDLE_MS) showPanel();
       if (!dirty) return;
       dirty = false;
       render(current);
@@ -269,15 +306,25 @@ export function initMoment(section: HTMLElement, tier: DeviceTier): () => void {
       observer.disconnect();
       trigger.kill();
       introTween.kill();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
       stopVideo?.removeEventListener("ended", onEnded);
       if (stopVideo) {
         stopVideo.pause();
         stopVideo.removeAttribute("src");
       }
       if (stop) gsap.killTweensOf(stop);
+      notifTl.kill();
+      thread?.removeEventListener("pointerenter", pauseNotif);
+      thread?.removeEventListener("pointerleave", resumeNotif);
+      thread?.removeEventListener("focusin", pauseNotif);
+      thread?.removeEventListener("focusout", resumeNotif);
+      cards.forEach((card) => gsap.set(card, { clearProps: "all" }));
       if (thread) {
         thread.style.opacity = "";
-        thread.style.visibility = "";
+        thread.style.display = "";
       }
       items.forEach((el) => {
         el.style.transform = "";

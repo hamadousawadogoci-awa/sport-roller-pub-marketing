@@ -106,3 +106,4 @@ Cocher chaque étape une fois validée.
 - 2026-12-07 : commit 030d1d7 (séquence moment, musique, textes au centre, vidéo à l'arrêt) déployé en production sur www.sportrollerpub.com (vercel --prod depuis git archive HEAD, projet v3, dpl_Ht7M1iejKaaJRpfggcQ24fipgBXN) ; branche motion-depart non poussée.
 - 2026-12-07 — Moment : fil de messages cliquable (appel, WhatsApp, e-mail) au centre. tsc + lint OK ; testé 1440 px, 450 px, version fixe. Non commité, non déployé.
 - 2026-12-07 : commit c1aeb3f (fil de messages cliquable) déployé en production sur www.sportrollerpub.com (vercel --prod depuis git archive HEAD, projet v3, dpl_7aqjxwtMVT1ekaLb5uvkmNYip4u5) ; branche motion-depart non poussée.
+- 2026-12-07 — Moment : notifications à la place du fil ; vidéo à l'arrêt corrigée sur mobile (iPhone/Pixel émulés : paused=false, fermeture au défilement). Non testé : vrai iPhone/Android (geste tactile réel, Safari). Commité sur motion-depart, non déployé.

@@ -80,7 +80,7 @@ export default function SceneMoment() {
             </div>
           </div>
 
-          {/* Fil de messages (style conversation) : les 8 phrases en bulles cliquables, défilement lent en boucle */}
+          {/* Notifications (style téléphone) : les 8 phrases, une carte à la fois, cliquable (WhatsApp) */}
           <MomentFil />
 
           {/* Vidéo à l'arrêt du défilement : au centre, muette, les vidéos du client s'enchaînent (moment-timeline) */}
@@ -91,7 +91,7 @@ export default function SceneMoment() {
           </div>
 
           {/* Titre et chapitre en cours : colonne à gauche, hors de la spirale */}
-          <div className="absolute left-4 top-[9svh] z-[300] max-w-[14rem] text-left [text-shadow:0_2px_14px_#000] md:left-10 md:top-[16svh] md:max-w-[19rem] calm:static calm:max-w-none calm:px-4 calm:text-center short:static short:max-w-none short:px-4 short:text-center">
+          <div className="absolute left-4 top-[calc(4.75rem+7.5rem)] z-[300] max-w-[14rem] text-left [text-shadow:0_2px_14px_#000] md:left-10 md:top-[16svh] md:max-w-[19rem] calm:static calm:max-w-none calm:px-4 calm:text-center short:static short:max-w-none short:px-4 short:text-center">
             <h2 id="titre-moment" className="text-xl leading-none text-text sm:text-2xl md:text-4xl calm:text-3xl">
               Des moments sur le terrain <span className="text-neon">et sur la piste</span>
             </h2>
