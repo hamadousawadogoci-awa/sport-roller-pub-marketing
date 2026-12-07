@@ -9,6 +9,7 @@ import Link from "next/link";
 import CartePhotoCommune from "./CartePhotoCommune";
 import CartePellicule from "./CartePellicule";
 import CommunesStrip from "./CommunesStrip";
+import PosterRoute from "./PosterRoute";
 import TourneeAnimator from "./TourneeAnimator";
 import Button from "@/components/ui/Button";
 import { communeHref, communes } from "@/content/communes";
@@ -47,12 +48,13 @@ export default function SceneTournee() {
       {/* Seule la scène épinglée vit dans les 250/300 svh ; la liste de liens suit, en défilement normal */}
       <div
         data-anim="track"
-        className="h-[550svh] md:h-[650svh] short:h-auto calm:h-auto"
+        className="h-[800svh] md:h-[950svh] short:h-auto calm:h-auto"
       >
         <div
           data-anim="stage"
           className="sticky top-0 flex h-svh flex-col overflow-clip bg-asphalt short:static short:h-auto short:pb-8 calm:static calm:h-auto calm:pb-8"
         >
+          <PosterRoute />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_45%_at_50%_55%,var(--glow-neon-soft),transparent)]"
@@ -68,7 +70,7 @@ export default function SceneTournee() {
                 Toute la ville,{" "}
                 <span className="text-neon">quartier par quartier</span>
               </h2>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-text md:mt-3 md:text-base [@media(max-width:767px)_and_(max-height:759px)]:sr-only calm:not-sr-only">
+              <p data-anim="intro-text" className="mt-2 max-w-xl text-sm leading-relaxed text-text md:mt-3 md:text-base [@media(max-width:767px)_and_(max-height:759px)]:sr-only calm:not-sr-only">
                 Nos équipes en roller font la tournée des 13 communes
                 d&apos;Abidjan et de ses environs. Choisissez la vôtre dans la
                 liste ci-dessous.
@@ -101,7 +103,7 @@ export default function SceneTournee() {
               </div>
             </div>
             {/* Plan schématique */}
-            <div className="relative mt-2 min-h-0 flex-1 md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 short:h-[70svh] short:flex-none calm:flex-none">
+            <div data-anim="map-wrap" className="relative mt-2 min-h-0 flex-1 md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 short:h-[70svh] short:flex-none calm:flex-none">
               <svg
                 viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
                 aria-hidden="true"
@@ -218,6 +220,7 @@ export default function SceneTournee() {
             {/* Carte photo « pellicule ». Téléphone : sous le plan, à gauche du bouton WhatsApp. */}
             <div
               aria-hidden="true"
+              data-anim="map-card"
               className="relative mr-[4.25rem] mt-2 h-28 shrink-0 md:col-start-1 md:row-start-2 md:mr-0 md:mt-4 md:h-[clamp(12rem,36svh,19rem)] md:max-w-md md:self-start short:hidden calm:hidden"
             >
               <CartePellicule />

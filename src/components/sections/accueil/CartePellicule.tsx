@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { communePhoto, communePhotoAlt } from "@/content/communes-images";
 import { stations } from "@/content/carte-abidjan";
+import { TOURNEE_CLIPS } from "@/content/tournee-scene";
 
 const SPEED_LINES = ["top-[18%] left-[8%] w-3/5", "top-[44%] left-[30%] w-2/3", "top-[63%] left-0 w-1/2", "top-[82%] left-[25%] w-3/5"];
 
@@ -29,6 +30,17 @@ export default function CartePellicule() {
                   className="h-full w-full object-cover object-[center_30%]"
                 />
               )}
+              {/* Vidéo de la commune : sans source tant qu'elle n'est pas jouée, lancée à l'arrêt du défilement */}
+              <video
+                data-anim="commune-video"
+                data-src={TOURNEE_CLIPS[index % TOURNEE_CLIPS.length]?.src}
+                muted
+                playsInline
+                loop
+                preload="none"
+                tabIndex={-1}
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300"
+              />
             </div>
           );
         })}

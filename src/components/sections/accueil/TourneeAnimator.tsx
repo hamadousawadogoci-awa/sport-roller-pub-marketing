@@ -22,7 +22,10 @@ export default function TourneeAnimator({ children }: { children: React.ReactNod
         observer.disconnect();
         void import("./tournee-timeline").then(({ initTournee }) => {
           // Niveau allégé : la photo change sans mouvement
-          if (!cancelled) cleanup = initTournee(section, { slide: tier === "full" });
+          // Vidéo à l'arrêt : pas en économie de données ni en connexion lente (comme les autres scènes)
+          const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+          const video = !connection?.saveData && !/^(slow-2g|2g|3g)$/.test(connection?.effectiveType ?? "");
+          if (!cancelled) cleanup = initTournee(section, { slide: tier === "full", video });
         });
       },
       { rootMargin: "100% 0px" },
