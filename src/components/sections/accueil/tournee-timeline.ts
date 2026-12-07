@@ -5,12 +5,13 @@
 //    droite, lignes de vitesse), le nom et la phrase changent en même temps ;
 //  - la position de chaque station sur le tracé est trouvée par échantillonnage (getPointAtLength) ;
 //  - le bandeau « Prochain arrêt » change au départ vers la station (opacité de lignes superposées) ;
-//  - parcours immersif : ENTRÉE (la carte reste en fond, la caméra avance : zoom + bascule en perspective), puis les
-//    13 étapes, puis SCÈNE 2 : la carte s'efface en fond et une route en perspective défile (affiches sur panneaux
-//    de chaque côté, un seul plan translaté en Z) ;
+//  - parcours immersif : c'est la carte elle-même qui bouge. ENTRÉE : on arrive zoomé sur Songon (depuis plus haut,
+//    de biais) ; la caméra suit ensuite le marqueur de commune en commune (zoom fixe, translation) ; SORTIE : elle
+//    recule pour montrer toute la ville. Zoom/translation sur un conteneur dédié, rogné à la colonne de la carte ;
 //  - à l'arrêt du défilement, la vidéo de la commune active se lance (muette), et se coupe dès que ça rebouge.
 // Seule exception à « transform et opacity » : stroke-dashoffset (DrawSVG) sur ce seul tracé.
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { MAP_HEIGHT, MAP_WIDTH } from "@/content/carte-abidjan";
 
 const SAMPLES = 400;
 /** Part de chaque étape passée à rouler (le reste : arrêt avec la carte). */
@@ -18,9 +19,12 @@ const TRAVEL = 0.4;
 const START = 0.0005;
 /** Durée du défilement d'une photo à l'autre (en étapes). */
 const SLIDE = 0.3;
-/** Durée (en étapes) de l'entrée dans la scène et du défilement de la route aux affiches. */
-const ENTRY = 2;
-const POSTERS = 7;
+/** Durée (en étapes) de l'entrée sur Songon, et du recul final sur toute la ville. */
+const ENTRY = 1.5;
+const OUT = 1.5;
+/** Zoom de la caméra sur le marqueur (plan entier = 1). */
+const ZOOM = 2.1;
+const ZOOM_SMALL = 2;
 /** Délai sans défilement avant de lancer la vidéo (un peu plus que le lissage du scrub). */
 const STOP_DELAY_MS = 650;
 
@@ -64,10 +68,7 @@ export function initTournee(section: HTMLElement, { slide, video }: { slide: boo
   const mapWrap = one<HTMLElement>("map-wrap");
   const mapCard = one<HTMLElement>("map-card");
   const introText = one<HTMLElement>("intro-text");
-  const route3d = one<HTMLElement>("route3d");
-  const travel3d = one<HTMLElement>("travel");
   const videos = many<HTMLVideoElement>("commune-video");
-  const posterImages = Array.from(section.querySelectorAll<HTMLImageElement>("[data-poster]"));
   const firstBanner = banners[0];
   const terminus = banners[banners.length - 1];
   if (!track || !route || !marker || !markerPos || stations.length === 0 || !firstBanner || !terminus) {
@@ -188,19 +189,33 @@ export function initTournee(section: HTMLElement, { slide, video }: { slide: boo
         tl.set(terminus, { opacity: 1 }, stations.length - TRAVEL);
         tl.set({}, {}, stations.length);
 
-        // ----- Timeline principale : entrée, étapes de la carte, scène 2 (route aux affiches) -----
-        const hasRoute = !!(route3d && travel3d && mapWrap);
+        // ----- Timeline principale : entrée sur Songon, étapes (la caméra suit le marqueur), sortie sur toute la ville -----
         let stopTimer: ReturnType<typeof setTimeout> | undefined;
         let playing: HTMLVideoElement | null = null;
-        let postersLoaded = false;
 
-        // Distance parcourue par la caméra : jusqu'à dépasser le dernier panneau (lue dans les variables CSS)
-        const travelDistance = () => {
-          if (!route3d) return 0;
-          const css = getComputedStyle(route3d);
-          const px = (name: string) => parseFloat(css.getPropertyValue(name)) || 0;
-          const count = route3d.querySelectorAll("figure").length;
-          return px("--first") + Math.max(0, count - 1) * px("--gap") * 0.5 + 700;
+        // Caméra : c'est la carte elle-même qui bouge. Zoom centré sur le marqueur, qui roule de commune en commune.
+        const routeLength = route.getTotalLength();
+        const small = () => window.innerWidth < 768;
+        const view = { s: 1, blend: 1, tilt: 0, o: 1 };
+        let box = { w: 1, h: 1, k: 1 };
+        const measure = () => {
+          if (!mapWrap) return;
+          const w = mapWrap.offsetWidth;
+          const h = mapWrap.offsetHeight;
+          box = { w, h, k: Math.min(w / MAP_WIDTH, h / MAP_HEIGHT) }; // le plan est contenu (meet) et centré
+        };
+        const applyCamera = () => {
+          if (!mapWrap) return;
+          const point = route.getPointAtLength(travel.progress() * routeLength);
+          const dx = (point.x - MAP_WIDTH / 2) * box.k; // position du marqueur par rapport au centre de la vue
+          const dy = (point.y - MAP_HEIGHT / 2) * box.k;
+          gsap.set(mapWrap, {
+            scale: view.s,
+            x: -dx * view.s * view.blend,
+            y: -dy * view.s * view.blend,
+            rotationX: view.tilt,
+            opacity: view.o,
+          });
         };
 
         const halt = () => {
@@ -247,62 +262,33 @@ export function initTournee(section: HTMLElement, { slide, video }: { slide: boo
             scrub: 0.5,
             invalidateOnRefresh: true,
             onUpdate: () => {
-              const t = master.time() - ENTRY;
-              preload(Math.max(0, t) / n);
-              if (!postersLoaded && t > n * 0.5) {
-                postersLoaded = true;
-                posterImages.forEach((img) => (img.loading = "eager"));
-              }
+              preload(Math.max(0, master.time() - ENTRY) / n);
               halt();
               clearTimeout(stopTimer);
               stopTimer = setTimeout(maybePlay, STOP_DELAY_MS);
             },
           },
+          onUpdate: applyCamera,
         });
 
-        // Entrée : la carte arrive de loin, couchée en perspective, et se redresse ; texte et carte photo suivent
+        const zoom = small() ? ZOOM_SMALL : ZOOM;
         if (mapWrap) {
-          gsap.set(mapWrap, { transformPerspective: 900, transformOrigin: "50% 75%" });
-          master.fromTo(
-            mapWrap,
-            { scale: 0.45, rotationX: 62, yPercent: 8, opacity: 0 },
-            { scale: 1, rotationX: 0, yPercent: 0, opacity: 1, duration: ENTRY, ease: "power2.out", immediateRender: true },
-            0,
-          );
+          measure();
+          ScrollTrigger.addEventListener("refresh", measure);
+          gsap.set(mapWrap, { transformPerspective: 900, transformOrigin: "50% 50%" });
+          Object.assign(view, { s: zoom * 1.7, blend: 1, tilt: 35, o: 0 });
+          // Entrée : on arrive sur Songon, depuis plus haut et de biais, et on s'y pose
+          master.to(view, { s: zoom, tilt: 0, o: 1, duration: ENTRY, ease: "power2.out" }, 0);
         }
         const entering = [introText, mapCard].filter((el): el is HTMLElement => !!el);
         if (entering.length > 0) {
           master.fromTo(entering, { opacity: 0 }, { opacity: 1, duration: ENTRY * 0.5, immediateRender: true }, ENTRY * 0.5);
         }
         master.add(tl, ENTRY);
-
-        // Scène 2 : la carte reste en fond (assombrie, plus grande), la route apparaît et la caméra avance
-        const sceneStart = ENTRY + n;
-        let total = sceneStart;
-        if (hasRoute && route3d && travel3d && mapWrap) {
-          gsap.set(route3d, { autoAlpha: 0 });
-          gsap.set(travel3d, { z: 0, x: 0 });
-          master.to(entering, { opacity: 0, duration: 0.8, ease: "power1.in" }, sceneStart);
-          master.to(mapWrap, { scale: 2.2, opacity: 0.07, duration: 1.6, ease: "power1.in" }, sceneStart);
-          master.to(route3d, { autoAlpha: 1, duration: 0.9, ease: "power1.out" }, sceneStart + 0.5);
-          master.fromTo(
-            travel3d,
-            { z: 0 },
-            { z: () => travelDistance(), duration: POSTERS, ease: "power1.inOut", immediateRender: false },
-            sceneStart + 0.5,
-          );
-          // La caméra louvoie légèrement entre les panneaux
-          const sway = window.innerWidth < 768 ? 40 : 90;
-          master
-            .to(travel3d, { x: sway, duration: POSTERS * 0.25, ease: "sine.inOut" }, sceneStart + 0.5)
-            .to(travel3d, { x: -sway, duration: POSTERS * 0.4, ease: "sine.inOut" }, sceneStart + 0.5 + POSTERS * 0.25)
-            .to(travel3d, { x: 0, duration: POSTERS * 0.35, ease: "sine.inOut" }, sceneStart + 0.5 + POSTERS * 0.65);
-          total = sceneStart + 0.5 + POSTERS;
-          master.to(route3d, { autoAlpha: 0, duration: 0.6, ease: "power1.in" }, total - 0.6);
-          master.to(mapWrap, { opacity: 1, scale: 1, duration: 0.6 }, total - 0.6);
-          master.to(entering, { opacity: 1, duration: 0.6 }, total - 0.6);
-        }
-        master.set({}, {}, total);
+        // Sortie : après le terminus, la caméra recule pour montrer toute la ville
+        if (mapWrap) master.to(view, { s: 1, blend: 0, duration: OUT, ease: "power2.inOut" }, ENTRY + n);
+        master.set({}, {}, ENTRY + n + OUT);
+        applyCamera();
 
         // will-change seulement tant que la scène est à l'écran
         const visibility = ScrollTrigger.create({
@@ -317,6 +303,8 @@ export function initTournee(section: HTMLElement, { slide, video }: { slide: boo
         return () => {
           clearTimeout(stopTimer);
           halt();
+          ScrollTrigger.removeEventListener("refresh", measure);
+          if (mapWrap) gsap.set(mapWrap, { clearProps: "transform,opacity" });
           visibility.kill();
           marker.style.willChange = "";
           restoreMarker?.();
